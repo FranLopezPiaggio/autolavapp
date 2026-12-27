@@ -19,6 +19,11 @@ export function createMcpContext(scope: McpScope = 'read_only'): McpContext {
     messagingRepo: createDrizzleMessagingRepo(),
     notificationProvider: new MockNotificationProvider(),
     sceneRepo: createDrizzleSceneRepo(),
-    audit: (entry) => cmsRepo.audit(entry),
+    audit: (entry) =>
+      cmsRepo.audit({
+        ...entry,
+        actorType: 'mcp_agent',
+        actorId: scope,
+      }),
   };
 }

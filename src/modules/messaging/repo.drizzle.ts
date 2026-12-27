@@ -11,11 +11,15 @@ export function createDrizzleMessagingRepo(drizzle: Database = db): MessagingRep
   async function audit(entry: AuditEntry): Promise<void> {
     await drizzle.insert(auditLog).values({
       actor: entry.actor,
+      actorType: entry.actorType ?? 'admin',
+      actorId: entry.actorId ?? null,
       scope: entry.scope,
       action: entry.action,
       entityType: entry.entityType,
       entityId: entry.entityId,
       payload: entry.payload ?? null,
+      beforeJson: entry.before ?? null,
+      afterJson: entry.after ?? null,
     });
   }
 
