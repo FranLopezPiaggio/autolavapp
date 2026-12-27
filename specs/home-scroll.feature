@@ -12,7 +12,7 @@ Característica: Hero minimalista con persiana, efecto dron y plano de slots int
   Escenario: Transición de title y CTA al iniciar el scroll
     Cuando el usuario scrollea hasta el 30% del contenedor del hero
     Entonces el title se desvanece suavemente (--p 0.05→0.25)
-    Y los frames del video avanzan con el scroll (--p 0→0.70, 60 frames WebP)
+    Y los frames del video avanzan con el scroll (--p 0→0.70, 240 frames WebP a 24fps con doble buffer)
     Y el CTA "Reservar" queda accesible en el navbar sin bloquear la vista
 
   Escenario: Fin del video y aparición del plano con slots apagados
