@@ -43,6 +43,7 @@ export function createDrizzleCmsRepo(drizzle: Database = db): CmsRepo {
       pageId: row.pageId,
       type: row.type,
       position: row.position,
+      isVisible: row.isVisible,
       data: row.data,
     }));
   }
@@ -67,11 +68,16 @@ export function createDrizzleCmsRepo(drizzle: Database = db): CmsRepo {
       if (input.sectionId) {
         const [updated] = await drizzle
           .update(pageSections)
-          .set({ type: input.type, position: input.position, data: input.data })
+          .set({
+            type: input.type,
+            position: input.position,
+            ...(input.isVisible !== undefined ? { isVisible: input.isVisible } : {}),
+            data: input.data,
+          })
           .where(eq(pageSections.id, input.sectionId))
           .returning();
         if (!updated) throw new NotFoundError(`Sección ${input.sectionId} no encontrada`);
-        return { id: updated.id, pageId: updated.pageId, type: updated.type, position: updated.position, data: updated.data };
+        return { id: updated.id, pageId: updated.pageId, type: updated.type, position: updated.position, isVisible: updated.isVisible, data: updated.data };
       }
       const [inserted] = await drizzle
         .insert(pageSections)
@@ -79,10 +85,20 @@ export function createDrizzleCmsRepo(drizzle: Database = db): CmsRepo {
           pageId: input.pageId,
           type: input.type,
           position: input.position,
+          ...(input.isVisible !== undefined ? { isVisible: input.isVisible } : {}),
           data: input.data as Record<string, unknown>,
         })
         .returning();
-      return { id: inserted!.id, pageId: inserted!.pageId, type: inserted!.type, position: inserted!.position, data: inserted!.data };
+      return { id: inserted!.id, pageId: inserted!.pageId, type: inserted!.type, position: inserted!.position, isVisible: inserted!.isVisible, data: inserted!.data };
+    },
+
+    async setSectionVisible(sectionId, visible) {
+      const [updated] = await drizzle
+        .update(pageSections)
+        .set({ isVisible: visible })
+        .where(eq(pageSections.id, sectionId))
+        .returning();
+      return { id: updated!.id, pageId: updated!.pageId, type: updated!.type, position: updated!.position, isVisible: updated!.isVisible, data: updated!.data };
     },
 
     async reorderSections(pageId, orderedIds) {
@@ -145,11 +161,12 @@ export function createDrizzleCmsRepo(drizzle: Database = db): CmsRepo {
             pageId,
             type: section.type,
             position: section.position,
+            isVisible: section.isVisible,
             data: section.data as Record<string, unknown>,
           })),
         )
         .returning();
-      return restored.map((row) => ({ id: row.id, pageId: row.pageId, type: row.type, position: row.position, data: row.data }));
+      return restored.map((row) => ({ id: row.id, pageId: row.pageId, type: row.type, position: row.position, isVisible: row.isVisible, data: row.data }));
     },
 
     async setPublishedRevision(pageId, revisionId): Promise<CmsPageRow> {

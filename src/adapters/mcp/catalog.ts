@@ -10,6 +10,7 @@ import * as crm from '../../modules/crm/use-cases';
 import * as messaging from '../../modules/messaging/use-cases';
 import { CLOSING_HOUR, OPENING_HOUR, SLOT_STEP_MINUTES, STATUS_FLOW } from '../../modules/booking/rules';
 import { listSceneHotspots } from '../../modules/scene/use-cases';
+import { getAdminDayData } from '../../modules/analytics/use-cases';
 import { hasScope, type McpContext, type McpScope } from './scopes';
 
 export interface McpResourceDef {
@@ -146,6 +147,14 @@ export const MCP_TOOLS: readonly McpToolDef[] = [
     inputSchema: z.object({ pageId: uuid, revisionId: uuid }),
     run: (ctx, args) => cms.rollbackRevision(ctx.cmsRepo, args.pageId as string, args.revisionId as string, auditMeta(ctx)),
   },
+  {
+    name: 'cms.toggleSectionVisibility',
+    description: 'Muestra u oculta un bloque de la landing',
+    scope: 'cms_editor',
+    mutating: true,
+    inputSchema: z.object({ sectionId: uuid, visible: z.boolean() }),
+    run: (ctx, args) => cms.toggleSectionVisibility(ctx.cmsRepo, args, auditMeta(ctx)),
+  },
   // Catálogo y bahías (ops_admin)
   {
     name: 'catalog.createService',
@@ -255,6 +264,18 @@ export const MCP_TOOLS: readonly McpToolDef[] = [
     run: (ctx) => {
       if (!ctx.sceneRepo) throw new ValidationError('SceneRepo no configurado');
       return listSceneHotspots(ctx.sceneRepo);
+    },
+  },
+  {
+    name: 'analytics.getDailyKpis',
+    description: 'Obtiene los KPIs de la agenda de un día',
+    scope: 'read_only',
+    mutating: false,
+    inputSchema: z.object({ day: isoDate }),
+    run: async (ctx, args) => {
+      if (!ctx.analyticsRepo) throw new ValidationError('AnalyticsRepo no configurado');
+      const data = await getAdminDayData(ctx.analyticsRepo, { day: String(args.day).slice(0, 10) });
+      return data.kpis;
     },
   },
 ];

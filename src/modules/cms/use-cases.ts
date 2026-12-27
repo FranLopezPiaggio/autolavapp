@@ -40,6 +40,7 @@ const upsertSchema = z.object({
   sectionId: z.uuid().optional(),
   type: blockTypeSchema,
   position: z.number().int().min(0),
+  isVisible: z.boolean().optional(),
   data: z.unknown(),
 });
 
@@ -66,6 +67,27 @@ const reorderSchema = z.object({
   pageId: z.uuid(),
   orderedIds: z.array(z.uuid()).min(1),
 });
+
+const visibilitySchema = z.object({
+  sectionId: z.uuid(),
+  visible: z.boolean(),
+});
+
+export async function toggleSectionVisibility(
+  repo: CmsRepo,
+  input: unknown,
+  auditMeta?: AuditMeta,
+): Promise<CmsSectionRow> {
+  const parsed = visibilitySchema.safeParse(input);
+  if (!parsed.success) fail(parsed.error);
+  const section = await repo.setSectionVisible(parsed.data.sectionId, parsed.data.visible);
+  await repo.audit(
+    auditEntry(auditMeta, 'section.visibility', 'page_section', section.id, {
+      visible: section.isVisible,
+    }),
+  );
+  return section;
+}
 
 export async function reorderSections(
   repo: CmsRepo,

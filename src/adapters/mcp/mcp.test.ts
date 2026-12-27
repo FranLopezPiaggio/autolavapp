@@ -33,9 +33,14 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
     getPageBySlug: (slug) => Promise.resolve(slug === 'home' ? page : null),
     listSections: () => Promise.resolve(sections),
     upsertSection: (input) => {
-      const row: CmsSectionRow = { id: '00000000-0000-4000-8000-000000000007', pageId: input.pageId, type: input.type, position: input.position, data: input.data };
+      const row: CmsSectionRow = { id: '00000000-0000-4000-8000-000000000007', pageId: input.pageId, type: input.type, position: input.position, isVisible: input.isVisible ?? true, data: input.data };
       sections.push(row);
       return Promise.resolve(row);
+    },
+    setSectionVisible: (sectionId, visible) => {
+      const row = sections.find((s) => s.id === sectionId);
+      if (row) row.isVisible = visible;
+      return Promise.resolve(row ?? { id: sectionId, pageId: PAGE_ID, type: 'hero', position: 0, isVisible: visible, data: {} });
     },
     reorderSections: () => Promise.resolve(sections),
     updateTheme: (tokens) => Promise.resolve({ id: '00000000-0000-4000-8000-000000000008', tokens, updatedAt: new Date() }),
@@ -164,7 +169,28 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
     auditLog,
     services,
     messages,
-    ctx: { scope, actor: `mcp:${scope}`, cmsRepo, catalogRepo, bookingRepo, crmRepo, messagingRepo, notificationProvider: new MockNotificationProvider(), audit },
+    ctx: {
+      scope,
+      actor: `mcp:${scope}`,
+      cmsRepo,
+      catalogRepo,
+      bookingRepo,
+      crmRepo,
+      messagingRepo,
+      notificationProvider: new MockNotificationProvider(),
+      analyticsRepo: {
+        loadAdminDayData: () => Promise.resolve({
+          day: '2026-01-15',
+          agenda: [],
+          bays: [],
+          clients: [],
+          templates: [],
+          messages: [],
+          kpis: { total: 0, pendientes: 0, confirmados: 0, enProceso: 0, listos: 0, entregados: 0, cancelados: 0 },
+        }),
+      },
+      audit,
+    },
   };
 }
 
@@ -182,8 +208,10 @@ describe('mcp: catálogo de resources y tools', () => {
   });
 
   it('mapea las tools 1:1 a los módulos y respeta la jerarquía de scopes', () => {
-    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(18);
+    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(20);
     expect(MCP_TOOLS.map((t) => t.name)).toContain('scene.listHotspots');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('cms.toggleSectionVisibility');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('analytics.getDailyKpis');
     expect(hasScope('read_only', 'cms_editor')).toBe(false);
     expect(hasScope('cms_editor', 'ops_admin')).toBe(false);
     expect(hasScope('ops_admin', 'read_only')).toBe(true);
@@ -258,5 +286,32 @@ describe('mcp: dryRun, ejecución real y scopes', () => {
     });
     expect(messages).toHaveLength(1);
     expect(messages[0]!.body).toBe('Hola Juan');
+  });
+});
+
+describe('mcp: tools de cms y analytics', () => {
+  it('toggleSectionVisibility requiere cms_editor y registra dryRun', async () => {
+    const editor = createTestContext('cms_editor');
+    const result = await executeMcpTool(editor.ctx, 'cms.toggleSectionVisibility', {
+      sectionId: '00000000-0000-4000-8000-000000000007',
+      visible: false,
+      dryRun: true,
+    });
+    expect(result.dryRun).toBe(true);
+    expect(editor.auditLog.some((e) => e.action === 'mcp.dry_run')).toBe(true);
+
+    const reader = createTestContext('read_only');
+    await expect(
+      executeMcpTool(reader.ctx, 'cms.toggleSectionVisibility', {
+        sectionId: '00000000-0000-4000-8000-000000000007',
+        visible: false,
+      }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it('analytics.getDailyKpis devuelve KPIs para read_only', async () => {
+    const { ctx } = createTestContext('read_only');
+    const result = await executeMcpTool(ctx, 'analytics.getDailyKpis', { day: '2026-01-15T12:00:00.000Z' });
+    expect(result.data).toMatchObject({ total: 0, pendientes: 0, confirmados: 0 });
   });
 });

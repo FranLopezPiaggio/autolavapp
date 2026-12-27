@@ -6,6 +6,7 @@ import type { CrmRepo } from '../../modules/crm/types';
 import type { MessagingRepo } from '../../modules/messaging/types';
 import type { NotificationProvider } from '../../modules/messaging/provider';
 import type { SceneRepo } from '../../modules/scene/types';
+import type { AnalyticsRepo } from '../../modules/analytics/types';
 
 export const MCP_SCOPES = ['read_only', 'cms_editor', 'ops_admin'] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
@@ -26,5 +27,6 @@ export interface McpContext {
   messagingRepo: MessagingRepo;
   notificationProvider: NotificationProvider;
   sceneRepo?: SceneRepo;
+  analyticsRepo?: AnalyticsRepo;
   audit(entry: AuditEntry): Promise<void>;
 }

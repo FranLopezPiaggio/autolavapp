@@ -6,6 +6,7 @@ export interface CmsSectionRow {
   pageId: string;
   type: string;
   position: number;
+  isVisible: boolean;
   data: unknown;
 }
 
@@ -34,6 +35,7 @@ export interface UpsertSectionInput {
   sectionId?: string | undefined;
   type: string;
   position: number;
+  isVisible?: boolean | undefined;
   data: unknown;
 }
 
@@ -42,6 +44,7 @@ export interface CmsRepo {
   getPageBySlug(slug: string): Promise<CmsPageRow | null>;
   listSections(pageId: string): Promise<CmsSectionRow[]>;
   upsertSection(input: UpsertSectionInput): Promise<CmsSectionRow>;
+  setSectionVisible(sectionId: string, visible: boolean): Promise<CmsSectionRow>;
   reorderSections(pageId: string, orderedIds: string[]): Promise<CmsSectionRow[]>;
   updateTheme(tokens: ThemeTokens): Promise<CmsThemeRow>;
   getTheme(): Promise<CmsThemeRow | null>;

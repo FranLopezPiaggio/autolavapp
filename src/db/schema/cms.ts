@@ -1,4 +1,5 @@
 import {
+  boolean,
   integer,
   jsonb,
   pgTable,
@@ -28,6 +29,7 @@ export const pageSections = pgTable('page_sections', {
     .references(() => sitePages.id),
   type: text('type').notNull(),
   position: integer('position').notNull().default(0),
+  isVisible: boolean('is_visible').notNull().default(true),
   data: jsonb('data').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

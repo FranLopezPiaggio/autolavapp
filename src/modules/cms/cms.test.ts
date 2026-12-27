@@ -13,6 +13,7 @@ import {
   publishPage,
   reorderSections,
   rollbackRevision,
+  toggleSectionVisibility,
   updateThemeTokens,
   upsertSection,
   validateBlockData,
@@ -46,12 +47,18 @@ function createFakeRepo(): { repo: CmsRepo; auditLog: AuditEntry[] } {
       if (input.sectionId) {
         const index = sections.findIndex((s) => s.id === input.sectionId);
         if (index < 0) return Promise.reject(new Error('sección no encontrada'));
-        sections[index] = { ...sections[index]!, type: input.type, position: input.position, data: input.data };
+        sections[index] = { ...sections[index]!, type: input.type, position: input.position, ...(input.isVisible !== undefined ? { isVisible: input.isVisible } : {}), data: input.data };
         return Promise.resolve({ ...sections[index]! });
       }
-      const created: CmsSectionRow = { id: nextId(), pageId: input.pageId, type: input.type, position: input.position, data: input.data };
+      const created: CmsSectionRow = { id: nextId(), pageId: input.pageId, type: input.type, position: input.position, isVisible: input.isVisible ?? true, data: input.data };
       sections.push(created);
       return Promise.resolve({ ...created });
+    },
+    setSectionVisible: (sectionId, visible) => {
+      const section = sections.find((s) => s.id === sectionId);
+      if (!section) return Promise.reject(new Error('sección no encontrada'));
+      section.isVisible = visible;
+      return Promise.resolve({ ...section });
     },
     reorderSections: (_pageId, orderedIds) => {
       orderedIds.forEach((id, position) => {
@@ -165,5 +172,25 @@ describe('cms: casos de uso', () => {
   it('rollbackRevision rechaza revisiones inexistentes o de otra página', async () => {
     const { repo } = createFakeRepo();
     await expect(rollbackRevision(repo, PAGE_ID, nextId())).rejects.toThrow(ValidationError);
+  });
+});
+
+describe('cms: visibilidad de bloques', () => {
+  it('toggleSectionVisibility oculta y muestra un bloque con audit', async () => {
+    const { repo, auditLog } = createFakeRepo();
+    const section = await upsertSection(repo, { pageId: PAGE_ID, type: 'hero', position: 0, data: heroData });
+    expect(section.isVisible).toBe(true);
+
+    const hidden = await toggleSectionVisibility(repo, { sectionId: section.id, visible: false });
+    expect(hidden.isVisible).toBe(false);
+    expect(auditLog.some((entry) => entry.action === 'section.visibility')).toBe(true);
+
+    const shown = await toggleSectionVisibility(repo, { sectionId: section.id, visible: true });
+    expect(shown.isVisible).toBe(true);
+  });
+
+  it('rechaza entradas inválidas de visibilidad', async () => {
+    const { repo } = createFakeRepo();
+    await expect(toggleSectionVisibility(repo, { sectionId: PAGE_ID, visible: 'no' })).rejects.toThrow(ValidationError);
   });
 });

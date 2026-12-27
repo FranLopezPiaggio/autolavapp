@@ -214,6 +214,7 @@ export function CmsRenderer({ sections, services }: { sections: CmsSectionRow[];
     <>
       {sections
         .slice()
+        .filter((section) => section.isVisible !== false)
         .sort((a, b) => a.position - b.position)
         .map((section) => {
           const data = parseSectionData(section.type, section.data);
