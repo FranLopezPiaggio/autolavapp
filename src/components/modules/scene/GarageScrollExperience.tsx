@@ -1,0 +1,158 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { BayOverlayLayer } from './BayOverlayLayer';
+import type { SceneHotspot } from '@/modules/scene/schema';
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+function range(progress: number, from: number, to: number): number {
+  return clamp01((progress - from) / (to - from));
+}
+
+const NAVBAR_OFFSET = 64;
+
+export function GarageScrollExperience({
+  title,
+  ctaLabel,
+  hotspots,
+}: {
+  title: string;
+  ctaLabel: string;
+  hotspots: SceneHotspot[];
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const planRef = useRef<HTMLDivElement>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [chipsReady, setChipsReady] = useState(false);
+  const [keyword, ...rest] = title.split(' ');
+
+  const close = useCallback(() => setActiveId(null), []);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const root = rootRef.current;
+      if (!root) return;
+      const rect = root.getBoundingClientRect();
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const p = clamp01(-rect.top / travel);
+
+      const titleOut = range(p, 0.05, 0.25);
+      const lift = range(p, 0.2, 0.55);
+      const dron = range(p, 0.45, 0.8);
+
+      const style = root.style;
+      style.setProperty('--p', String(p));
+      style.setProperty('--title-o', String(1 - titleOut));
+      style.setProperty('--title-y', `${-36 * titleOut}px`);
+      style.setProperty('--hint-o', String(1 - range(p, 0, 0.05)));
+      style.setProperty('--shutter-lift', `${-100 * lift}%`);
+      style.setProperty('--shutter-shadow', String(Math.sin(lift * Math.PI)));
+      style.setProperty('--facade-scale', String(1 + 0.06 * lift + 0.39 * dron));
+      style.setProperty('--facade-o', String(1 - dron));
+      style.setProperty('--plan-o', String(dron));
+      style.setProperty('--plan-scale', String(1.28 - 0.28 * dron));
+      style.setProperty('--navbar-o', String(range(p, 0.25, 0.45)));
+
+      if (planRef.current) {
+        planRef.current.style.pointerEvents = p >= 0.8 ? 'auto' : 'none';
+      }
+      const ready = p >= 0.85;
+      setChipsReady((previous) => (previous === ready ? previous : ready));
+    };
+
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeId, close]);
+
+  return (
+    <div ref={rootRef} className="garage-scroll relative h-[280svh] md:h-[320svh]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#06080B]">
+        <div className="garage-scroll__facade absolute inset-0">
+          <Image
+            src="/persiana-cerrada.webp"
+            alt="Fachada del taller con la persiana cerrada"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="garage-scroll__shutter-shadow absolute inset-x-0 bottom-0 h-24" />
+        </div>
+
+        <div className="garage-scroll__hero absolute inset-x-0 top-0 z-10 flex h-full flex-col justify-center px-4">
+          <div className="mx-auto w-full max-w-6xl" style={{ paddingTop: `${NAVBAR_OFFSET}px` }}>
+            <h1 className="racing-title max-w-5xl text-5xl sm:text-7xl lg:text-8xl">
+              <span className="impact-red">{keyword}</span> {rest.join(' ')}
+            </h1>
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <a href="/reservar" className="btn-racing btn-racing--primary t-press min-h-11">
+                {ctaLabel}
+              </a>
+              <span className="garage-scroll__hint font-[family-name:var(--site-font-condensed)] text-xs uppercase tracking-[0.2em] text-[#D4D4D8]">
+                Deslizá para abrir ↓
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div ref={planRef} className="garage-scroll__plan absolute inset-0 z-20">
+          <BayOverlayLayer hotspots={hotspots} activeId={activeId} onSelect={setActiveId} />
+        </div>
+
+        {chipsReady && (
+          <div
+            className="absolute inset-x-0 bottom-4 z-40 flex gap-2 overflow-x-auto px-4 lg:hidden"
+            aria-label="Accesos rápidos a bahías"
+          >
+            {hotspots
+              .slice()
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+              .map((hotspot, index) => (
+                <button
+                  key={hotspot.id}
+                  type="button"
+                  onClick={() => setActiveId(activeId === hotspot.id ? null : hotspot.id)}
+                  aria-pressed={activeId === hotspot.id}
+                  className={`t-press inline-flex shrink-0 min-h-11 items-center gap-2 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider ${
+                    activeId === hotspot.id
+                      ? 'border-white text-white'
+                      : 'border-white/30 bg-[#06080B]/85 text-white'
+                  }`}
+                  style={activeId === hotspot.id ? { backgroundColor: hotspot.lightColor } : undefined}
+                >
+                  <span className="bay-number">0{index + 1}</span>
+                  {hotspot.title}
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

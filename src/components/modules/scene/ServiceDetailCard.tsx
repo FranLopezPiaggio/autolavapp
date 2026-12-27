@@ -83,7 +83,7 @@ export function ServiceDetailCard({
   const openLeft = hotspot.rect.x > 60;
   const left = openLeft
     ? Math.max(2, hotspot.rect.x - 34)
-    : Math.min(64, hotspot.rect.x + hotspot.rect.width + 2);
+    : Math.min(78, hotspot.rect.x + hotspot.rect.width + 2);
   const top = Math.max(6, Math.min(66, hotspot.rect.y + hotspot.rect.height / 2 - 14));
 
   return (
