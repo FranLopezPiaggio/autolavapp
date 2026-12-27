@@ -7,19 +7,19 @@ Característica: Hero minimalista con persiana, efecto dron y plano de slots int
   Escenario: Hero limpio delante de la persiana cerrada
     Cuando el usuario abre "/" sin scrollear
     Entonces solo se ven el title principal, el botón "Reservar" y el navbar minimalista sin bordes rígidos
-    Y el fondo muestra persiana-cerrada.webp
+    Y el fondo muestra el primer frame del video de la persiana cerrada con el logo de Tibu's Prime
 
   Escenario: Transición de title y CTA al iniciar el scroll
     Cuando el usuario scrollea hasta el 30% del contenedor del hero
     Entonces el title se desvanece suavemente (--p 0.05→0.25)
-    Y la persiana comienza a levantarse (--p 0.20→0.55)
+    Y los frames del video avanzan con el scroll (--p 0→0.70, 60 frames WebP)
     Y el CTA "Reservar" queda accesible en el navbar sin bloquear la vista
 
-  Escenario: Apertura de persiana y llegada al plano con slots apagados
-    Cuando el usuario scrollea hasta el final de la secuencia (--p 0.45→1.00)
-    Entonces la fachada hace zoom y se desvanece (efecto dron)
-    Y all-slot-off.webp aterriza desde scale 1.28 a 1
-    Y la persiana deja de interceptar eventos del puntero (--p >= 0.8)
+  Escenario: Fin del video y aparición del plano con slots apagados
+    Cuando el usuario scrollea hasta el final de la secuencia (--p 0.70→1.00)
+    Entonces el último frame se funde al plano cenital all-slot-off.webp
+    Y el plano aterriza desde scale 1.28 a 1
+    Y el plano deja de interceptar eventos del puntero hasta --p >= 0.85
     Y el plano cenital queda nítido con los 6 slots del seed
 
   Escenario: Encender un solo slot al hacer hover o tap
