@@ -49,7 +49,7 @@ body {
   background: var(--site-background);
   color: var(--site-text);
   font-family: var(--site-font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 * {
@@ -239,17 +239,20 @@ body {
 }
 
 .cloud-layer--left {
-  transform: translateX(var(--cloud-shift-left)) blur(var(--cloud-blur));
+  transform: translateX(var(--cloud-shift-left));
+  filter: blur(var(--cloud-blur));
   opacity: var(--cloud-opacity);
 }
 
 .cloud-layer--right {
-  transform: translateX(var(--cloud-shift-right)) blur(var(--cloud-blur));
+  transform: translateX(var(--cloud-shift-right));
+  filter: blur(var(--cloud-blur));
   opacity: var(--cloud-opacity);
 }
 
 .cloud-layer--center {
   transform: translateY(var(--cloud-shift-center));
+  filter: blur(var(--cloud-blur));
   opacity: var(--cloud-opacity);
 }
 
