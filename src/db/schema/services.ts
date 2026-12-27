@@ -13,7 +13,7 @@ export const serviceCategory = pgEnum('service_category', ['quick_wash', 'detail
 
 export const services = pgTable('services', {
   id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
+  name: text('name').notNull().unique(),
   description: text('description'),
   category: serviceCategory('category').notNull(),
   durationMinutes: integer('duration_minutes').notNull(),
