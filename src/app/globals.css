@@ -202,3 +202,83 @@ body {
     opacity: 0.9;
   }
 }
+
+.cloud-intro {
+  --p: 0;
+  --cloud-shift-left: 0%;
+  --cloud-shift-right: 0%;
+  --cloud-shift-center: 0%;
+  --cloud-blur: 0px;
+  --cloud-opacity: 1;
+  --hero-opacity: 1;
+  --hero-y: 0px;
+  --scene-scale: 1.25;
+  position: relative;
+}
+
+.cloud-intro__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.cloud-intro__layers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cloud-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cloud-layer--left {
+  transform: translateX(var(--cloud-shift-left)) blur(var(--cloud-blur));
+  opacity: var(--cloud-opacity);
+}
+
+.cloud-layer--right {
+  transform: translateX(var(--cloud-shift-right)) blur(var(--cloud-blur));
+  opacity: var(--cloud-opacity);
+}
+
+.cloud-layer--center {
+  transform: translateY(var(--cloud-shift-center));
+  opacity: var(--cloud-opacity);
+}
+
+.cloud-intro__hero {
+  position: relative;
+  z-index: 10;
+  opacity: var(--hero-opacity);
+  transform: translateY(var(--hero-y));
+}
+
+.cloud-scene-frame {
+  position: relative;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.cloud-scene-descent {
+  transform: scale(var(--scene-scale));
+  transform-origin: center top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-layer,
+  .cloud-intro__hero,
+  .cloud-scene-descent {
+    transform: none !important;
+    transition: none !important;
+  }
+  .cloud-layer {
+    filter: blur(6px);
+  }
+}

@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { CloudIntro } from '@/components/modules/scene/CloudIntro';
+import { CloudLayers } from '@/components/modules/scene/CloudLayers';
 import { WorkshopScene } from '@/components/modules/scene/WorkshopScene';
 import { createDrizzleCmsRepo } from '@/modules/cms/repo.drizzle';
 import { parseSectionData } from '@/modules/cms/schemas';
@@ -23,18 +25,18 @@ export default async function HomePage() {
   const imageUrl = existsSync(imagePath) ? '/images/workshop-topdown-dark.webp' : undefined;
 
   return (
-    <div className="scroll-smooth">
-      <section className="motorsport-checker relative flex min-h-[90svh] flex-col justify-center overflow-hidden border-b border-[#303030]">
-        <div className="prime-banner absolute inset-x-0 top-0">Chapa · Pintura · Estética vehicular</div>
-        <span className="prime-watermark absolute right-4 top-16 z-10">Autolavapp · Prime</span>
-        <div className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[var(--site-primary)]/20 blur-3xl" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-16">
+    <CloudIntro>
+      <div className="cloud-intro__sticky">
+        <CloudLayers />
+        <div className="cloud-intro__hero mx-auto w-full max-w-6xl px-4 pt-16">
+          <div className="prime-banner -mx-4 mb-8 w-[calc(100%+2rem)]">Chapa · Pintura · Estética vehicular</div>
+          <span className="prime-watermark absolute right-4 top-20 z-10">Autolavapp · Prime</span>
           <div className="t-stagger is-shown max-w-5xl">
             <h1 className="racing-title t-stagger-line t-stagger-line--1 text-5xl sm:text-7xl lg:text-8xl">
               <span className="impact-red">{keyword}</span> {rest.join(' ')}
             </h1>
             {hero?.subtitle && (
-              <p className="t-stagger-line t-stagger-line--2 mt-6 max-w-xl text-base text-[var(--site-text-muted)] sm:text-lg">
+              <p className="t-stagger-line t-stagger-line--2 mt-6 max-w-xl text-base text-[#E4E4E7] sm:text-lg">
                 {hero.subtitle}
               </p>
             )}
@@ -47,16 +49,20 @@ export default async function HomePage() {
               Reservar turno
             </a>
           </div>
-          <div className="mt-14 flex items-center gap-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-[0.2em] text-[var(--site-text-muted)]">
-            <span className="bay-number">0{hotspots.length}</span> Bahías en planta
+          <div className="mt-14 flex items-center gap-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-[0.2em] text-[#D4D4D8]">
+            <span className="bay-number">0{hotspots.length}</span> Etapas del recorrido
             <span className="h-1 w-8 bg-[var(--site-primary)]" />
             <span>Disponibilidad en tiempo real</span>
           </div>
         </div>
         <div className="motorsport-stripe absolute inset-x-0 bottom-0 h-1" />
-      </section>
+      </div>
 
-      <WorkshopScene hotspots={hotspots} imageUrl={imageUrl} />
-    </div>
+      <div className="cloud-scene-frame">
+        <div className="cloud-scene-descent">
+          <WorkshopScene hotspots={hotspots} imageUrl={imageUrl} />
+        </div>
+      </div>
+    </CloudIntro>
   );
 }
