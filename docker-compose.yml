@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: autolavapp-db
+    environment:
+      POSTGRES_USER: autolav
+      POSTGRES_PASSWORD: autolav
+      POSTGRES_DB: autolavapp
+    ports:
+      - '5433:5432'
+    volumes:
+      - autolavapp-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U autolav -d autolavapp']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  autolavapp-pgdata:
