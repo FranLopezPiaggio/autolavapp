@@ -4,7 +4,7 @@ export const OPENING_HOUR = 8;
 export const CLOSING_HOUR = 19;
 export const SLOT_STEP_MINUTES = 30;
 
-const STATUS_FLOW: readonly AppointmentStatus[] = [
+export const STATUS_FLOW: readonly AppointmentStatus[] = [
   'pendiente',
   'confirmado',
   'en_proceso',

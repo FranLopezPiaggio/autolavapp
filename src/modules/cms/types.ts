@@ -39,6 +39,7 @@ export interface UpsertSectionInput {
 
 export interface CmsRepo {
   getPage(pageId: string): Promise<CmsPageRow>;
+  getPageBySlug(slug: string): Promise<CmsPageRow | null>;
   listSections(pageId: string): Promise<CmsSectionRow[]>;
   upsertSection(input: UpsertSectionInput): Promise<CmsSectionRow>;
   reorderSections(pageId: string, orderedIds: string[]): Promise<CmsSectionRow[]>;

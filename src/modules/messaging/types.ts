@@ -20,6 +20,7 @@ export interface MessageRow {
 
 export interface MessagingRepo {
   getTemplateByKey(key: string): Promise<TemplateRow | null>;
+  listTemplates(): Promise<TemplateRow[]>;
   upsertTemplate(input: { key: string; name: string; body: string; variables: string[] }): Promise<TemplateRow>;
   createMessage(input: {
     clientId?: string | undefined;

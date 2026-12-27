@@ -50,6 +50,11 @@ export function createDrizzleCmsRepo(drizzle: Database = db): CmsRepo {
       return { id: page.id, slug: page.slug, title: page.title, publishedRevisionId: page.publishedRevisionId };
     },
 
+    async getPageBySlug(slug) {
+      const [page] = await drizzle.select().from(sitePages).where(eq(sitePages.slug, slug));
+      return page ? { id: page.id, slug: page.slug, title: page.title, publishedRevisionId: page.publishedRevisionId } : null;
+    },
+
     async listSections(pageId) {
       return snapshotSections(pageId);
     },

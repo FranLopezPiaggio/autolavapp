@@ -40,6 +40,7 @@ function createFakeRepo(): { repo: CmsRepo; auditLog: AuditEntry[] } {
 
   const repo: CmsRepo = {
     getPage: (pageId) => (pageId === page.id ? Promise.resolve(page) : Promise.reject(new Error('página no encontrada'))),
+    getPageBySlug: (slug) => Promise.resolve(slug === page.slug ? page : null),
     listSections: () => Promise.resolve(snapshot()),
     upsertSection: (input: UpsertSectionInput) => {
       if (input.sectionId) {

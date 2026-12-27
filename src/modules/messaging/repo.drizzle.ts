@@ -25,6 +25,11 @@ export function createDrizzleMessagingRepo(drizzle: Database = db): MessagingRep
       return row ? { id: row.id, key: row.key, name: row.name, body: row.body, variables: row.variables } : null;
     },
 
+    async listTemplates() {
+      const rows = await drizzle.select().from(messageTemplates);
+      return rows.map((row) => ({ id: row.id, key: row.key, name: row.name, body: row.body, variables: row.variables }));
+    },
+
     async upsertTemplate(input) {
       const [existing] = await drizzle.select().from(messageTemplates).where(eq(messageTemplates.key, input.key));
       if (existing) {

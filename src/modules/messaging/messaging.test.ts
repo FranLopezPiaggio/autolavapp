@@ -22,6 +22,7 @@ function fakeRepo(): { repo: MessagingRepo; auditLog: AuditEntry[]; messageRows:
 
   const repo: MessagingRepo = {
     getTemplateByKey: (key) => Promise.resolve(templateRows.find((t) => t.key === key) ?? null),
+    listTemplates: () => Promise.resolve(templateRows),
     upsertTemplate: (input) => {
       const existing = templateRows.find((t) => t.key === input.key);
       if (existing) {
