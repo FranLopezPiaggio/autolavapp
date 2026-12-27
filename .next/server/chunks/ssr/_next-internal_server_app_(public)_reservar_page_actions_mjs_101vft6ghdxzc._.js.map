@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 45}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 278}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 289}, "map": {"version":3,"sources":["../../../../.next-internal/server/app/%28public%29/reservar/page/actions.mjs%20%28server%20actions%20loader%29"],"sourcesContent":["export {createBookingAction as '40d19007f4d3c6d145a35059f2ff76fbc26699c1da'} from 'ACTIONS_MODULE0'\nexport {getAvailabilityAction as '40ac2c149f7f656d307e9dc12f2a1be976d4cdec4b'} from 'ACTIONS_MODULE0'\n"],"names":[],"mappings":"4BAAA,IAAA,EAAA,EAAA,CAAA,CAAA"}},
-    {"offset": {"line": 0, "column": 400}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

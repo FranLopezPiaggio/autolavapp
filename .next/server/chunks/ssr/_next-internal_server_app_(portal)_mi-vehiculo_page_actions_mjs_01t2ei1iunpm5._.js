@@ -1,3 +1,0 @@
-(()=>{"use strict";module.exports=[36201,a=>{return a.a(async(b,c)=>{try{var d=a.i(68670),e=a.i(11530),f=b([d,e]);[d,e]=f.then?(await f)():f,a.s(["40199121774a8b8acd661aa032cb794fdfed126c21",()=>e.q]),c()}catch(a){c(a)}},!1)},68670,a=>{return a.a(async(b,c)=>{try{var d=a.i(11530),e=b([d]);[d]=e.then?(await e)():e,a.s([]),c()}catch(a){c(a)}},!1)}];})()
-
-//# sourceMappingURL=_next-internal_server_app_%28portal%29_mi-vehiculo_page_actions_mjs_01t2ei1iunpm5._.js.map

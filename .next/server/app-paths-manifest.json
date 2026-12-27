@@ -1,8 +1,0 @@
-{
-  "/(admin)/admin/page": "app/(admin)/admin/page.js",
-  "/(portal)/mi-vehiculo/page": "app/(portal)/mi-vehiculo/page.js",
-  "/(public)/page": "app/(public)/page.js",
-  "/(public)/reservar/page": "app/(public)/reservar/page.js",
-  "/_global-error/page": "app/_global-error/page.js",
-  "/_not-found/page": "app/_not-found/page.js"
-}
