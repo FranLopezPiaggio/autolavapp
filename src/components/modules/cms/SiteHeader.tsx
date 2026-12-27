@@ -9,10 +9,10 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#2A2A2E] bg-[var(--site-background)]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#303030] bg-[var(--site-background)]/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex min-h-11 items-center gap-2 font-black uppercase tracking-tight">
-          <span className="bay-number text-xl">01</span>
+        <Link href="/" className="flex min-h-11 items-center gap-2 font-[family-name:var(--site-font-condensed)] font-bold uppercase tracking-wider">
+          <span className="bg-[var(--site-primary)] px-1.5 py-0.5 text-white">01</span>
           <span className="racing-title text-lg">Autolavapp</span>
         </Link>
         <nav aria-label="Navegación principal" className="flex items-center gap-1 overflow-x-auto">

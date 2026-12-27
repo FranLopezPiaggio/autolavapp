@@ -17,17 +17,19 @@ import {
 
 const themeTokens = {
   colors: {
-    background: '#0B0B0C',
-    surface: '#141416',
-    primary: '#E10600',
-    accent: '#FFD500',
+    background: '#0A0A0A',
+    surface: '#1A1A1A',
+    primary: '#EE1C25',
+    accent: '#F01010',
     success: '#00C853',
-    text: '#FAFAFA',
+    text: '#FFFFFF',
+    primaryDark: '#600000',
+    textMuted: '#A8A8A8',
   },
-  radius: '12px',
+  radius: '4px',
   font: {
-    headings: 'system-ui, sans-serif',
-    body: 'system-ui, sans-serif',
+    headings: 'Anton',
+    body: 'Inter',
   },
 };
 
@@ -95,8 +97,8 @@ async function seed() {
     type: 'hero',
     position: 0,
     data: {
-      title: 'Tu auto como recién salido de pista',
-      subtitle: 'Quick Washing de alta frecuencia y detailing profesional con asignación por bahía.',
+      title: 'NO ES UN LAVADO MÁS. ES TRATAMIENTO PRIME.',
+      subtitle: 'Chapa, pintura y estética vehicular premium. Quick Washing y Detailing con bahía asignada.',
       ctaLabel: 'Reservar turno',
       ctaHref: '/reservar',
     },
@@ -126,8 +128,8 @@ async function seed() {
     type: 'cta_banner',
     position: 3,
     data: {
-      title: 'Cupos limitados por bahía',
-      subtitle: 'Elegí día y horario según disponibilidad real.',
+      title: '¡CUPOS LIMITADOS POR BAHÍA!',
+      subtitle: 'Elegí día y horario según disponibilidad real. Sin vueltas.',
       buttonLabel: 'Reservar ahora',
       buttonHref: '/reservar',
     },

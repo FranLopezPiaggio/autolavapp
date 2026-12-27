@@ -10,6 +10,8 @@ export const themeTokensSchema = z.object({
     accent: hexColorSchema,
     success: hexColorSchema,
     text: hexColorSchema,
+    primaryDark: hexColorSchema.optional(),
+    textMuted: hexColorSchema.optional(),
   }),
   radius: z.string().min(1),
   font: z.object({

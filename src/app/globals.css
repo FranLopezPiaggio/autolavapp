@@ -12,26 +12,29 @@
 }
 
 :root {
-  --site-background: #0B0B0C;
-  --site-surface: #141416;
-  --site-primary: #E10600;
-  --site-accent: #FFD500;
+  --site-background: #0A0A0A;
+  --site-surface: #1A1A1A;
+  --site-primary: #EE1C25;
+  --site-primary-dark: #600000;
+  --site-accent: #F01010;
   --site-success: #00C853;
-  --site-text: #FAFAFA;
-  --site-radius: 12px;
-  --site-font-headings: system-ui, sans-serif;
-  --site-font-body: system-ui, sans-serif;
+  --site-text: #FFFFFF;
+  --site-text-muted: #A8A8A8;
+  --site-radius: 4px;
+  --site-font-headings: var(--font-anton), Impact, sans-serif;
+  --site-font-condensed: var(--font-oswald), "Arial Narrow", sans-serif;
+  --site-font-body: var(--font-inter), system-ui, sans-serif;
 
   --aui-font: var(--site-font-body);
   --aui-radius: var(--site-radius);
   --aui-radius-lg: var(--site-radius);
   --aui-ink: var(--site-text);
-  --aui-muted: #A1A1AA;
+  --aui-muted: var(--site-text-muted);
   --aui-surface: var(--site-surface);
-  --aui-subtle: #1D1D20;
-  --aui-overlay: #1D1D20;
-  --aui-border: #2A2A2E;
-  --aui-border-strong: #3F3F46;
+  --aui-subtle: #303030;
+  --aui-overlay: #1A1A1A;
+  --aui-border: #303030;
+  --aui-border-strong: #525252;
   --aui-primary: var(--site-primary);
   --aui-on-primary: #FFFFFF;
   --aui-success: var(--site-success);
@@ -55,16 +58,45 @@ body {
 
 .motorsport-checker {
   background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
-  background-size: 28px 28px;
-  background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 .motorsport-stripe {
-  background: linear-gradient(90deg, var(--site-primary) 0 65%, var(--site-accent) 65% 100%);
+  background: linear-gradient(90deg, var(--site-primary) 0 78%, #FFFFFF 78% 100%);
+}
+
+.prime-banner {
+  background: var(--site-primary);
+  color: #FFFFFF;
+  font-family: var(--site-font-condensed);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-align: center;
+  padding: 0.65rem 1rem;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.prime-watermark {
+  font-family: var(--site-font-condensed);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid #303030;
+  padding: 0.35rem 0.65rem;
+}
+
+.impact-red {
+  color: var(--site-primary);
+  font-style: italic;
+  display: inline-block;
+  transform: skewX(-8deg);
+  text-shadow: 4px 4px 0 var(--site-primary-dark);
 }
 
 .btn-racing {
@@ -73,12 +105,13 @@ body {
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.65rem 1.4rem;
+  padding: 0.7rem 1.6rem;
   border-radius: var(--site-radius);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-family: var(--site-font-condensed);
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
@@ -92,51 +125,59 @@ body {
 
 .btn-racing--primary {
   background: var(--site-primary);
-  color: #fff;
+  color: #FFFFFF;
 }
 
 .btn-racing--primary:hover {
-  background: #ff1f18;
+  background: #F01010;
 }
 
 .btn-racing--signal {
-  background: var(--site-accent);
-  color: #0B0B0C;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  border-color: var(--site-primary);
+}
+
+.btn-racing--signal:hover {
+  background: var(--site-primary);
+  color: #FFFFFF;
 }
 
 .btn-racing--ghost {
   background: transparent;
-  border-color: #3F3F46;
+  border-color: #525252;
   color: var(--site-text);
 }
 
 .btn-racing--ghost:hover {
-  border-color: var(--site-accent);
+  border-color: var(--site-primary);
+  color: var(--site-primary);
 }
 
 .racing-card {
   background: var(--site-surface);
-  border: 1px solid #2A2A2E;
+  border: 1px solid #303030;
   border-radius: var(--site-radius);
   transition: transform var(--duration-fast, 250ms) var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)),
     border-color var(--duration-quick, 150ms) ease;
 }
 
 .racing-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--site-primary);
 }
 
 .racing-title {
   font-family: var(--site-font-headings);
-  font-weight: 900;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  line-height: 1.02;
+  line-height: 0.98;
 }
 
 .bay-number {
+  font-family: var(--site-font-condensed);
   font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  color: var(--site-accent);
+  font-weight: 700;
+  color: var(--site-primary);
 }
