@@ -28,24 +28,30 @@ export function CloudLayers() {
       <rect width="1440" height="900" fill="url(#cloud-sky)" />
       <ellipse cx="720" cy="560" rx="620" ry="360" fill="url(#cloud-glow)" />
 
-      <g className="cloud-layer cloud-layer--left" filter="url(#cloud-turbulence)">
-        <g filter="url(#cloud-soft)" fill="#E4E4E7" opacity="0.24">
-          <ellipse cx="240" cy="260" rx="420" ry="180" />
-          <ellipse cx="120" cy="540" rx="360" ry="210" />
-          <ellipse cx="420" cy="730" rx="380" ry="160" />
+      <g className="cloud-layer cloud-layer--left">
+        <g filter="url(#cloud-turbulence)">
+          <g filter="url(#cloud-soft)" fill="#E4E4E7" opacity="0.24">
+            <ellipse cx="240" cy="260" rx="420" ry="180" />
+            <ellipse cx="120" cy="540" rx="360" ry="210" />
+            <ellipse cx="420" cy="730" rx="380" ry="160" />
+          </g>
         </g>
       </g>
 
-      <g className="cloud-layer cloud-layer--right" filter="url(#cloud-turbulence)">
-        <g filter="url(#cloud-soft)" fill="#D4D4D8" opacity="0.22">
-          <ellipse cx="1200" cy="220" rx="400" ry="170" />
-          <ellipse cx="1320" cy="520" rx="380" ry="200" />
-          <ellipse cx="1040" cy="760" rx="360" ry="150" />
+      <g className="cloud-layer cloud-layer--right">
+        <g filter="url(#cloud-turbulence)">
+          <g filter="url(#cloud-soft)" fill="#D4D4D8" opacity="0.22">
+            <ellipse cx="1200" cy="220" rx="400" ry="170" />
+            <ellipse cx="1320" cy="520" rx="380" ry="200" />
+            <ellipse cx="1040" cy="760" rx="360" ry="150" />
+          </g>
         </g>
       </g>
 
-      <g className="cloud-layer cloud-layer--center" filter="url(#cloud-soft)" fill="#A1A1AA" opacity="0.12">
-        <ellipse cx="720" cy="820" rx="540" ry="140" />
+      <g className="cloud-layer cloud-layer--center">
+        <g filter="url(#cloud-soft)" fill="#A1A1AA" opacity="0.12">
+          <ellipse cx="720" cy="820" rx="540" ry="140" />
+        </g>
       </g>
     </svg>
   );
