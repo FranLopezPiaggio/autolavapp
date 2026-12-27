@@ -9,6 +9,8 @@ import {
   type AvailabilitySlot,
 } from '@/adapters/web/booking/actions';
 import { isDayOpen } from '@/modules/booking/rules';
+import { HintLabel } from './HintLabel';
+import { detectPlateFormat } from '@/modules/crm/plate';
 import { NOTA_OPEN_EVENT, useNotaReserva } from './useNotaReserva';
 import type { ServiceRow, WorkBayRow } from '@/modules/catalog/types';
 
@@ -50,6 +52,7 @@ export function NotaPanel({
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [plate, setPlate] = useState('');
   const [phone, setPhone] = useState('');
+  const [name, setName] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ plate: string; appointmentIds: string[] } | null>(null);
@@ -120,6 +123,7 @@ export function NotaPanel({
       startsAt: state.startsAt,
       plate: plate.trim(),
       phone: phone.trim(),
+      ...(name.trim() ? { fullName: name.trim() } : {}),
       items: state.items.map((item) => item.serviceId),
     });
     setPending(false);
@@ -167,7 +171,7 @@ export function NotaPanel({
         ) : (
           <>
             <ol className="mt-3 flex gap-2 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase">
-              {(['Servicios', 'Día y hora', 'Datos'] as const).map((label, index) => (
+              {(['Servicios', 'Día y hora', 'Tus datos'] as const).map((label, index) => (
                 <li
                   key={label}
                   className={`rounded px-2 py-1 ${step === index + 1 ? 'bg-[#EE1C25] text-white' : 'border border-[#38BDF8] text-[#0A0A0A]'}`}
@@ -179,7 +183,10 @@ export function NotaPanel({
 
             {step === 1 && (
               <div className="mt-4">
-                <p className="font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
+                <p className="text-sm text-[#1A1A1A]/80">
+                  Estos son los servicios que guardaste al recorrer los slots. Tocá <span className="font-bold">×</span> para quitar alguno o sumá un extra.
+                </p>
+                <p className="mt-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
                   En tu nota
                 </p>
                 <ul className="note-hand mt-1 space-y-1 text-xl text-[#1A1A1A]">
@@ -237,7 +244,10 @@ export function NotaPanel({
 
             {step === 2 && (
               <div className="mt-4">
-                <div className="flex items-center justify-between">
+                <p className="text-sm text-[#1A1A1A]/80">
+                  Elegí el día y un horario disponible de la bahía. Atendemos <span className="font-bold">lunes a sábados, 8:00 a 19:00</span>.
+                </p>
+                <div className="mt-3 flex items-center justify-between">
                   <p className="font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">Día</p>
                   {dayPage > 0 && (
                     <button type="button" onClick={() => setDayPage((p) => p - 1)} className="min-h-11 px-2 text-xs font-bold text-[#EE1C25]">← Anteriores</button>
@@ -311,9 +321,69 @@ export function NotaPanel({
 
             {step === 3 && (
               <div className="mt-4">
-                <div className="grid gap-3">
-                  <TextField label="Patente" value={plate} onChange={(e) => setPlate(e.target.value.toUpperCase())} required size="lg" maxLength={10} />
-                  <TextField label="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} required size="lg" />
+                <p className="text-sm text-[#1A1A1A]/80">
+                  Para agendar el turno solo nos falta <span className="font-bold">identificarte</span>: tu nombre (opcional), la patente del vehículo y un teléfono para avisarte por WhatsApp.
+                </p>
+                <div className="mt-4 grid gap-3">
+                  <TextField
+                    label={
+                      <HintLabel
+                        label="Nombre y apellido"
+                        title="Opcional"
+                        body="Lo usamos para personalizar tus avisos. Si lo dejás vacío te registramos por teléfono."
+                        examples={['Ej: Juan Pérez']}
+                      />
+                    }
+                    placeholder="Ej: Juan Pérez"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    size="lg"
+                  />
+                  <TextField
+                    label={
+                      <HintLabel
+                        label="Patente"
+                        title="Identifica tu vehículo"
+                        body="La escribimos en mayúsculas automáticamente. Aceptamos formato Mercosur o el formato viejo."
+                        examples={['AA123BB', 'ABC123']}
+                      />
+                    }
+                    hint={
+                      plate.trim().length >= 6 ? (
+                        <span className="font-bold text-[#0A0A0A]/70">
+                          Formato: {detectPlateFormat(plate)}
+                        </span>
+                      ) : (
+                        'La usamos para identificar tu vehículo'
+                      )
+                    }
+                    placeholder="Ej: AA123BB"
+                    value={plate}
+                    onChange={(e) => setPlate(e.target.value.toUpperCase())}
+                    required
+                    size="lg"
+                    maxLength={10}
+                    inputClassName="tracking-[0.12em] font-bold"
+                  />
+                  <TextField
+                    label={
+                      <HintLabel
+                        label="Teléfono / WhatsApp"
+                        title="Te avisamos por WhatsApp"
+                        body="Con este número te confirmamos el turno y te avisamos cuando el vehículo esté listo. Incluí el código de área."
+                        examples={['+54 9 11 5555-1234']}
+                      />
+                    }
+                    hint={phone.replace(/\D/g, '').length >= 10 ? 'Listo para avisos por WhatsApp ✓' : 'Con código de área, ej +54 9 11'}
+                    placeholder="Ej: +54 9 11 5555-1234"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                    size="lg"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                  />
                 </div>
                 {error && <p className="mt-3 text-sm font-bold text-[#EE1C25]">{error}</p>}
                 <div className="mt-5 flex gap-2">
