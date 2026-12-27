@@ -30,5 +30,6 @@ export interface MessagingRepo {
     body: string;
     status: 'pendiente' | 'enviado' | 'fallido';
   }): Promise<MessageRow>;
+  listMessagesByClient(clientId: string): Promise<MessageRow[]>;
   audit(entry: AuditEntry): Promise<void>;
 }

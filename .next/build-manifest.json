@@ -7,15 +7,16 @@
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/NJLQtEpwIhUuTyzSxz6G0/_buildManifest.js",
-    "static/NJLQtEpwIhUuTyzSxz6G0/_ssgManifest.js",
-    "static/NJLQtEpwIhUuTyzSxz6G0/_clientMiddlewareManifest.js"
+    "static/JIkNb_k5pCguEpUwo4kjg/_buildManifest.js",
+    "static/JIkNb_k5pCguEpUwo4kjg/_ssgManifest.js",
+    "static/JIkNb_k5pCguEpUwo4kjg/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/3b2e2hlmp0878.js",
     "static/chunks/2mq-pu4_mzyzw.js",
-    "static/chunks/1ib9wa53olj9k.js",
     "static/chunks/1w998bag4a2ul.js",
+    "static/chunks/2bwafzryvw-rg.js",
+    "static/chunks/2d1pc0f_qp349.js",
     "static/chunks/turbopack-27u243h3tbor7.js"
   ],
   "rootMainFilesTree": {},
@@ -24,8 +25,9 @@
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
         "static/chunks/2mq-pu4_mzyzw.js",
-        "static/chunks/1ib9wa53olj9k.js",
-        "static/chunks/1w998bag4a2ul.js"
+        "static/chunks/1w998bag4a2ul.js",
+        "static/chunks/2bwafzryvw-rg.js",
+        "static/chunks/2d1pc0f_qp349.js"
       ],
       "runtimeModuleIds": [
         94553
@@ -35,8 +37,21 @@
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
         "static/chunks/2mq-pu4_mzyzw.js",
-        "static/chunks/1ib9wa53olj9k.js",
-        "static/chunks/1w998bag4a2ul.js"
+        "static/chunks/1w998bag4a2ul.js",
+        "static/chunks/2bwafzryvw-rg.js",
+        "static/chunks/2d1pc0f_qp349.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/(portal)/mi-vehiculo/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/1w998bag4a2ul.js",
+        "static/chunks/2bwafzryvw-rg.js",
+        "static/chunks/2d1pc0f_qp349.js"
       ],
       "runtimeModuleIds": [
         94553
@@ -46,8 +61,21 @@
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
         "static/chunks/2mq-pu4_mzyzw.js",
-        "static/chunks/1ib9wa53olj9k.js",
-        "static/chunks/1w998bag4a2ul.js"
+        "static/chunks/1w998bag4a2ul.js",
+        "static/chunks/2bwafzryvw-rg.js",
+        "static/chunks/2d1pc0f_qp349.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/(public)/reservar/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/1w998bag4a2ul.js",
+        "static/chunks/2bwafzryvw-rg.js",
+        "static/chunks/2d1pc0f_qp349.js"
       ],
       "runtimeModuleIds": [
         94553

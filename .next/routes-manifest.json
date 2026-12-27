@@ -40,6 +40,18 @@
       "regex": "^/_not\\-found(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/mi-vehiculo",
+      "regex": "^/mi\\-vehiculo(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/mi\\-vehiculo(?:/)?$"
+    },
+    {
+      "page": "/reservar",
+      "regex": "^/reservar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/reservar(?:/)?$"
     }
   ],
   "dataRoutes": [],

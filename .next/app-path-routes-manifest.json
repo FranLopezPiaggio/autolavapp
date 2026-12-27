@@ -1,5 +1,7 @@
 {
+  "/(portal)/mi-vehiculo/page": "/mi-vehiculo",
   "/(public)/page": "/",
+  "/(public)/reservar/page": "/reservar",
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found"
 }

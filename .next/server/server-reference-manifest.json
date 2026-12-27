@@ -1,5 +1,36 @@
 {
-  "node": {},
+  "node": {
+    "40199121774a8b8acd661aa032cb794fdfed126c21": {
+      "workers": {
+        "app/(portal)/mi-vehiculo/page": {
+          "moduleId": 36201,
+          "async": true
+        }
+      },
+      "filename": "src/adapters/web/booking/actions.ts",
+      "exportedName": "getVehiclePortalAction"
+    },
+    "40d19007f4d3c6d145a35059f2ff76fbc26699c1da": {
+      "workers": {
+        "app/(public)/reservar/page": {
+          "moduleId": 51785,
+          "async": true
+        }
+      },
+      "filename": "src/adapters/web/booking/actions.ts",
+      "exportedName": "createBookingAction"
+    },
+    "40ac2c149f7f656d307e9dc12f2a1be976d4cdec4b": {
+      "workers": {
+        "app/(public)/reservar/page": {
+          "moduleId": 51785,
+          "async": true
+        }
+      },
+      "filename": "src/adapters/web/booking/actions.ts",
+      "exportedName": "getAvailabilityAction"
+    }
+  },
   "edge": {},
   "encryptionKey": "GGgvrd+bVnlbeIxUhak7kVzP48FcyNsCcfAfgPv0Ec8="
 }

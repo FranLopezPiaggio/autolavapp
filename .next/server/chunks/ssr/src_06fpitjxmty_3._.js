@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[13773,a=>{var b=a.i(7997),c=a.i(81487);a.s(["default",0,async function({searchParams:a}){let{patente:d}=await a;return(0,b.jsx)(c.VehiclePortal,{initialPlate:d??""})}])},69364,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call VehiclePortal() from the server but VehiclePortal is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/components/modules/booking/VehiclePortal.tsx","VehiclePortal");a.s(["VehiclePortal",0,b])},81487,a=>{var b=a.i(69364);a.n(b)}]})(),7884,function(a){a.n(a.i(13773))}];
+
+//# sourceMappingURL=src_06fpitjxmty_3._.js.map

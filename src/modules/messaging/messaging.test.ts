@@ -46,6 +46,7 @@ function fakeRepo(): { repo: MessagingRepo; auditLog: AuditEntry[]; messageRows:
       messageRows.push(row);
       return Promise.resolve(row);
     },
+    listMessagesByClient: (clientId) => Promise.resolve(messageRows.filter((m) => m.clientId === clientId)),
     audit: (entry) => {
       auditLog.push(entry);
       return Promise.resolve();

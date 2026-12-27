@@ -67,6 +67,19 @@ export function createDrizzleMessagingRepo(drizzle: Database = db): MessagingRep
       };
     },
 
+    async listMessagesByClient(clientId) {
+      const rows = await drizzle.select().from(messages).where(eq(messages.clientId, clientId));
+      return rows.map((row) => ({
+        id: row.id,
+        clientId: row.clientId,
+        appointmentId: row.appointmentId,
+        channel: row.channel,
+        recipient: row.recipient,
+        body: row.body,
+        status: row.status,
+      }));
+    },
+
     audit,
   };
 }

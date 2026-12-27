@@ -1,0 +1,158 @@
+'use server';
+
+import { AppError } from '@/core/errors';
+import { createDrizzleCatalogRepo } from '@/modules/catalog/repo.drizzle';
+import { createDrizzleBookingRepo } from '@/modules/booking/repo.drizzle';
+import { createDrizzleCrmRepo } from '@/modules/crm/repo.drizzle';
+import { createDrizzleMessagingRepo } from '@/modules/messaging/repo.drizzle';
+import { WhatsAppLinkProvider } from '@/modules/messaging/provider';
+import { listFreeSlots, createAppointment } from '@/modules/booking/use-cases';
+import { upsertClient, upsertVehicle, getVehicleHistory } from '@/modules/crm/use-cases';
+import { sendNotice } from '@/modules/messaging/use-cases';
+
+export type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
+
+export interface AvailabilitySlot {
+  startsAt: string;
+  endsAt: string;
+  workBayId: string;
+  bayName: string;
+}
+
+export async function getAvailabilityAction(input: {
+  serviceId: string;
+  day: string;
+}): Promise<ActionResult<AvailabilitySlot[]>> {
+  try {
+    const bookingRepo = createDrizzleBookingRepo();
+    const catalogRepo = createDrizzleCatalogRepo();
+    const [slots, bays] = await Promise.all([
+      listFreeSlots(bookingRepo, input.serviceId, new Date(input.day)),
+      catalogRepo.listWorkBays(),
+    ]);
+    const bayNames = new Map(bays.map((bay) => [bay.id, bay.name]));
+    return {
+      success: true,
+      data: slots.map((slot) => ({
+        startsAt: slot.startsAt.toISOString(),
+        endsAt: slot.endsAt.toISOString(),
+        workBayId: slot.workBayId,
+        bayName: bayNames.get(slot.workBayId) ?? 'Bahía',
+      })),
+    };
+  } catch (error) {
+    return { success: false, error: error instanceof AppError ? error.message : 'No se pudo consultar disponibilidad' };
+  }
+}
+
+export async function createBookingAction(input: {
+  serviceId: string;
+  startsAt: string;
+  fullName: string;
+  phone: string;
+  plate: string;
+  brand?: string;
+  model?: string;
+}): Promise<ActionResult<{
+  appointmentId: string;
+  status: string;
+  startsAt: string;
+  endsAt: string;
+  plate: string;
+  noticeBody: string;
+  noticeLink?: string;
+}>> {
+  try {
+    const crmRepo = createDrizzleCrmRepo();
+    const bookingRepo = createDrizzleBookingRepo();
+    const messagingRepo = createDrizzleMessagingRepo();
+
+    const client = await upsertClient(crmRepo, { fullName: input.fullName, phone: input.phone });
+    const vehicle = await upsertVehicle(crmRepo, {
+      clientId: client.id,
+      plate: input.plate,
+      ...(input.brand !== undefined ? { brand: input.brand } : {}),
+      ...(input.model !== undefined ? { model: input.model } : {}),
+    });
+    const startsAt = new Date(input.startsAt);
+    const appointment = await createAppointment(bookingRepo, {
+      clientId: client.id,
+      vehicleId: vehicle.id,
+      serviceId: input.serviceId,
+      startsAt,
+    });
+    const service = await bookingRepo.getService(input.serviceId);
+    const notice = await sendNotice(messagingRepo, new WhatsAppLinkProvider(), {
+      templateKey: 'booking_confirmed',
+      recipient: input.phone,
+      channel: 'whatsapp',
+      clientId: client.id,
+      appointmentId: appointment.id,
+      variables: {
+        '{nombre}': client.fullName,
+        '{vehiculo}': `${vehicle.brand ?? ''} ${vehicle.model ?? ''}`.trim() || 'Vehículo',
+        '{patente}': vehicle.plate,
+        '{servicio}': service?.name ?? 'Servicio',
+        '{hora}': startsAt.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }),
+      },
+    });
+
+    return {
+      success: true,
+      data: {
+        appointmentId: appointment.id,
+        status: appointment.status,
+        startsAt: appointment.startsAt.toISOString(),
+        endsAt: appointment.endsAt.toISOString(),
+        plate: vehicle.plate,
+        noticeBody: notice.message.body,
+        ...(notice.link !== undefined ? { noticeLink: notice.link } : {}),
+      },
+    };
+  } catch (error) {
+    return { success: false, error: error instanceof AppError ? error.message : 'No se pudo crear la reserva' };
+  }
+}
+
+export async function getVehiclePortalAction(plate: string): Promise<ActionResult<{
+  plate: string;
+  brand: string | null;
+  model: string | null;
+  appointments: Array<{
+    id: string;
+    serviceName: string;
+    status: string;
+    startsAt: string;
+    endsAt: string;
+  }>;
+  notices: string[];
+}>> {
+  try {
+    const crmRepo = createDrizzleCrmRepo();
+    const messagingRepo = createDrizzleMessagingRepo();
+    const { plate: normalizedPlate, appointments } = await getVehicleHistory(crmRepo, { plate });
+    const vehicle = await crmRepo.findVehicleByPlate(normalizedPlate);
+    const notices = vehicle
+      ? (await messagingRepo.listMessagesByClient(vehicle.clientId)).map((message) => message.body)
+      : [];
+
+    return {
+      success: true,
+      data: {
+        plate: normalizedPlate,
+        brand: vehicle?.brand ?? null,
+        model: vehicle?.model ?? null,
+        appointments: appointments.map((appointment) => ({
+          id: appointment.id,
+          serviceName: appointment.serviceName,
+          status: appointment.status,
+          startsAt: appointment.startsAt.toISOString(),
+          endsAt: appointment.endsAt.toISOString(),
+        })),
+        notices,
+      },
+    };
+  } catch (error) {
+    return { success: false, error: error instanceof AppError ? error.message : 'No se pudo consultar el vehículo' };
+  }
+}

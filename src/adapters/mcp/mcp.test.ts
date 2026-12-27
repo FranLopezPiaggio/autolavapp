@@ -143,6 +143,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
       messages.push(row);
       return Promise.resolve(row);
     },
+    listMessagesByClient: (clientId) => Promise.resolve(messages.filter((m) => m.clientId === clientId)),
     audit,
   };
 
