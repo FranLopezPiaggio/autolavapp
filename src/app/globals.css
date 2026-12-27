@@ -274,3 +274,50 @@ body {
     animation: none !important;
   }
 }
+
+/* Nota del taller — hoja de cuadernillo */
+.note-sheet {
+  position: relative;
+  background-color: #FFFDF5;
+  background-image:
+    linear-gradient(90deg, transparent 30px, rgba(238, 28, 37, 0.45) 30px, rgba(238, 28, 37, 0.45) 32px, transparent 32px),
+    repeating-linear-gradient(to bottom, transparent 0 33px, rgba(56, 152, 214, 0.32) 33px 34px);
+  background-position: 0 12px;
+  color: #1A1A1A;
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  padding: 18px 20px 18px 46px;
+  overflow: hidden;
+}
+
+.note-sheet::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -7px;
+  width: 16px;
+  background-image: radial-gradient(circle at 8px 50%, #0A0A0A 0 4.5px, transparent 5px);
+  background-size: 16px 34px;
+  background-position: 0 17px;
+}
+
+.note-hand {
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.note-tilt {
+  transform: rotate(-0.8deg);
+}
+
+.note-tilt--alt {
+  transform: rotate(0.7deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-tilt,
+  .note-tilt--alt {
+    transform: none;
+  }
+}
