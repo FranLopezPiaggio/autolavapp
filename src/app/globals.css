@@ -221,6 +221,14 @@ body {
   will-change: transform, opacity;
 }
 
+.garage-scroll__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .garage-scroll__hero {
   opacity: var(--title-o);
   transform: translateY(var(--title-y));

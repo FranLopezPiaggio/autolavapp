@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BayOverlayLayer } from './BayOverlayLayer';
 import type { SceneHotspot } from '@/modules/scene/schema';
 
-const FRAME_COUNT = 60;
+const FRAME_COUNT = 240;
 const NAVBAR_OFFSET = 64;
 
 function frameSrc(index: number): string {
@@ -30,22 +30,65 @@ export function GarageScrollExperience({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const planRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLImageElement>(null);
-  const lastFrame = useRef(0);
+  const layerA = useRef<HTMLImageElement>(null);
+  const layerB = useRef<HTMLImageElement>(null);
+  const activeLayer = useRef<0 | 1>(0);
+  const shownFrame = useRef(-1);
+  const pendingFrame = useRef(-1);
+  const desiredFrame = useRef(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [chipsReady, setChipsReady] = useState(false);
   const [keyword, ...rest] = title.split(' ');
 
   const close = useCallback(() => setActiveId(null), []);
 
+  const showFrame = useCallback((target: number) => {
+    if (target === shownFrame.current || target === pendingFrame.current) return;
+    pendingFrame.current = target;
+    const nextLayer: 0 | 1 = activeLayer.current === 0 ? 1 : 0;
+    const nextElement = nextLayer === 0 ? layerA.current : layerB.current;
+    if (!nextElement) return;
+
+    nextElement.src = frameSrc(target);
+    nextElement
+      .decode()
+      .then(() => {
+        if (pendingFrame.current !== target) return;
+        if (layerA.current && layerB.current) {
+          layerA.current.style.opacity = nextLayer === 0 ? '1' : '0';
+          layerB.current.style.opacity = nextLayer === 1 ? '1' : '0';
+        }
+        activeLayer.current = nextLayer;
+        shownFrame.current = target;
+        pendingFrame.current = -1;
+        if (desiredFrame.current !== target) showFrame(desiredFrame.current);
+      })
+      .catch(() => {
+        if (pendingFrame.current === target) pendingFrame.current = -1;
+      });
+  }, []);
+
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      for (let index = 1; index < FRAME_COUNT; index += 1) {
-        const preload = new window.Image();
-        preload.src = frameSrc(index);
-      }
-    }, 300);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    let cursor = 0;
+    const loadNext = () => {
+      if (cancelled || cursor >= FRAME_COUNT) return;
+      const index = cursor++;
+      const preload = new window.Image();
+      preload.src = frameSrc(index);
+      preload
+        .decode()
+        .then(() => {
+          if (!cancelled) loadNext();
+        })
+        .catch(() => {
+          if (!cancelled) loadNext();
+        });
+    };
+    for (let worker = 0; worker < 8; worker += 1) loadNext();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -63,11 +106,8 @@ export function GarageScrollExperience({
       const scrub = range(p, 0, 0.7);
       const dron = range(p, 0.7, 0.85);
       const frameIndex = Math.min(FRAME_COUNT - 1, Math.floor(scrub * FRAME_COUNT));
-
-      if (frameIndex !== lastFrame.current && frameRef.current) {
-        frameRef.current.src = frameSrc(frameIndex);
-        lastFrame.current = frameIndex;
-      }
+      desiredFrame.current = frameIndex;
+      showFrame(frameIndex);
 
       const style = root.style;
       style.setProperty('--p', String(p));
@@ -99,7 +139,7 @@ export function GarageScrollExperience({
       window.removeEventListener('resize', onScroll);
       if (frame !== 0) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [showFrame]);
 
   useEffect(() => {
     if (!activeId) return;
@@ -115,14 +155,21 @@ export function GarageScrollExperience({
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#06080B]">
         <div className="garage-scroll__facade absolute inset-0">
           <img
-            ref={frameRef}
+            ref={layerA}
             src={frameSrc(0)}
             alt="Fachada del taller con la persiana abriéndose"
-            className="h-full w-full object-cover"
+            className="garage-scroll__frame"
             decoding="async"
             fetchPriority="high"
           />
-          <div className="garage-scroll__shutter-shadow absolute inset-x-0 bottom-0 h-24" />
+          <img
+            ref={layerB}
+            src={frameSrc(0)}
+            alt=""
+            aria-hidden="true"
+            className="garage-scroll__frame opacity-0"
+            decoding="async"
+          />
         </div>
 
         <div className="garage-scroll__hero absolute inset-x-0 top-0 z-10 flex h-full flex-col justify-center px-4">
