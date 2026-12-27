@@ -169,7 +169,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
 }
 
 describe('mcp: catálogo de resources y tools', () => {
-  it('expone los 6 resources requeridos', () => {
+  it('expone los 7 resources requeridos', () => {
     expect(MCP_RESOURCES.map((r) => r.uri)).toEqual([
       'site://theme',
       'site://pages/{slug}',
@@ -177,11 +177,13 @@ describe('mcp: catálogo de resources y tools', () => {
       'booking://rules',
       'booking://work_bays',
       'messaging://templates',
+      'specs://{module}',
     ]);
   });
 
   it('mapea las tools 1:1 a los módulos y respeta la jerarquía de scopes', () => {
-    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(16);
+    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(18);
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('scene.listHotspots');
     expect(hasScope('read_only', 'cms_editor')).toBe(false);
     expect(hasScope('cms_editor', 'ops_admin')).toBe(false);
     expect(hasScope('ops_admin', 'read_only')).toBe(true);
@@ -195,6 +197,9 @@ describe('mcp: catálogo de resources y tools', () => {
     expect((await readMcpResource(ctx, 'booking://rules')).data).toMatchObject({ openingHour: 8, closingHour: 19, slotStepMinutes: 30 });
     expect((await readMcpResource(ctx, 'booking://work_bays')).data).toHaveLength(1);
     expect((await readMcpResource(ctx, 'messaging://templates')).data).toHaveLength(1);
+    const spec = await readMcpResource(ctx, 'specs://booking');
+    expect(spec.mimeType).toBe('text/plain');
+    expect(String(spec.data)).toContain('Característica: Reservas por bahía');
   });
 });
 

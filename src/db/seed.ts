@@ -3,11 +3,13 @@ import { eq } from 'drizzle-orm';
 import { db } from '../core/db';
 import {
   appointments,
+  auditLog,
   clients,
   contentRevisions,
   messageTemplates,
   messages,
   pageSections,
+  sceneHotspots,
   services,
   sitePages,
   siteTheme,
@@ -49,6 +51,8 @@ const detailingServices = [
 
 async function seed() {
   console.log('seed: vaciando tablas...');
+  await db.delete(auditLog).execute();
+  await db.delete(sceneHotspots).execute();
   await db.delete(messages).execute();
   await db.delete(appointments).execute();
   await db.delete(vehicles).execute();
@@ -176,6 +180,34 @@ async function seed() {
       name: 'Turno cancelado',
       body: 'Hola {nombre}, tu turno del {hora} para {servicio} fue cancelado. Podés reprogramar cuando quieras.',
       variables: ['{nombre}', '{servicio}', '{hora}'],
+    },
+  ]);
+
+  console.log('seed: hotspots de la escena 2D...');
+  await db.insert(sceneHotspots).values([
+    {
+      serviceId: insertedServices[0]!.id,
+      workBayId: bays[0]!.id,
+      label: 'Box de lavado rápido',
+      xPct: 24,
+      yPct: 46,
+      zoomScale: '1.35',
+    },
+    {
+      serviceId: insertedServices[1]!.id,
+      workBayId: bays[1]!.id,
+      label: 'Box de lavado completo',
+      xPct: 52,
+      yPct: 40,
+      zoomScale: '1.35',
+    },
+    {
+      serviceId: insertedServices[4]!.id,
+      workBayId: bays[2]!.id,
+      label: 'Box de detailing',
+      xPct: 79,
+      yPct: 56,
+      zoomScale: '1.50',
     },
   ]);
 

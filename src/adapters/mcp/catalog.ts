@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ValidationError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
 import * as cms from '../../modules/cms/use-cases';
@@ -7,6 +9,7 @@ import * as booking from '../../modules/booking/use-cases';
 import * as crm from '../../modules/crm/use-cases';
 import * as messaging from '../../modules/messaging/use-cases';
 import { CLOSING_HOUR, OPENING_HOUR, SLOT_STEP_MINUTES, STATUS_FLOW } from '../../modules/booking/rules';
+import { listSceneHotspots } from '../../modules/scene/use-cases';
 import { hasScope, type McpContext, type McpScope } from './scopes';
 
 export interface McpResourceDef {
@@ -85,6 +88,17 @@ export const MCP_RESOURCES: readonly McpResourceDef[] = [
     scope: 'read_only',
     mimeType: 'application/json',
     read: (ctx) => ctx.messagingRepo.listTemplates(),
+  },
+  {
+    name: 'spec_feature',
+    uri: 'specs://{module}',
+    scope: 'read_only',
+    mimeType: 'text/plain',
+    read: (_ctx, params) => {
+      const module = params?.module;
+      if (!module || !/^[a-z0-9-]+$/.test(module)) throw new ValidationError('Módulo de spec inválido');
+      return Promise.resolve(readFileSync(resolve(process.cwd(), 'specs', `${module}.feature`), 'utf8'));
+    },
   },
 ];
 
@@ -231,6 +245,17 @@ export const MCP_TOOLS: readonly McpToolDef[] = [
     mutating: true,
     inputSchema: z.object({ templateKey: z.string().min(1), recipient: z.string().min(6), channel: z.enum(['whatsapp', 'email', 'sms']), clientId: uuid.optional(), appointmentId: uuid.optional(), variables: z.record(z.string(), z.string()) }),
     run: (ctx, args) => messaging.sendNotice(ctx.messagingRepo, ctx.notificationProvider, args, auditMeta(ctx)),
+  },
+  {
+    name: 'scene.listHotspots',
+    description: 'Lista los hotspots 2D/3D del taller con servicio y bahía asociados',
+    scope: 'read_only',
+    mutating: false,
+    inputSchema: z.object({}),
+    run: (ctx) => {
+      if (!ctx.sceneRepo) throw new ValidationError('SceneRepo no configurado');
+      return listSceneHotspots(ctx.sceneRepo);
+    },
   },
 ];
 
