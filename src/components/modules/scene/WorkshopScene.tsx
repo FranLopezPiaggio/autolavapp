@@ -5,58 +5,8 @@ import Image from 'next/image';
 import { BaySpotlightLayer } from './BaySpotlightLayer';
 import { ServiceDetailCard } from './ServiceDetailCard';
 import { SceneControlsBar } from './SceneControlsBar';
+import { FloorPlan } from './FloorPlan';
 import type { SceneHotspot } from '@/modules/scene/schema';
-
-function SceneFloor2D({ hotspots }: { hotspots: SceneHotspot[] }) {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      className="h-full w-full"
-      role="img"
-      aria-label="Planta cenital del taller con las bahías de servicio"
-    >
-      <rect width="100" height="100" fill="#0A0A0A" />
-      {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => (
-        <g key={v} opacity="0.06" stroke="#FFFFFF" strokeWidth="0.12">
-          <line x1={v} y1="0" x2={v} y2="100" />
-          <line x1="0" y1={v} x2="100" y2={v} />
-        </g>
-      ))}
-      {hotspots.map((hotspot) => (
-        <g key={hotspot.id}>
-          <rect
-            x={hotspot.rect.x}
-            y={hotspot.rect.y}
-            width={hotspot.rect.width}
-            height={hotspot.rect.height}
-            rx={hotspot.rect.radius}
-            fill="#1A1A1A"
-            stroke="#303030"
-            strokeWidth="0.25"
-          />
-          <rect
-            x={hotspot.rect.x + 2}
-            y={hotspot.rect.y + 3}
-            width={hotspot.rect.width - 4}
-            height="1"
-            fill="#EE1C25"
-            opacity="0.55"
-          />
-          <rect
-            x={hotspot.rect.x + 2}
-            y={hotspot.rect.y + hotspot.rect.height / 2}
-            width={hotspot.rect.width - 4}
-            height="1"
-            fill="#EE1C25"
-            opacity="0.4"
-          />
-        </g>
-      ))}
-      <rect x="0" y="0" width="100" height="1.2" fill="#EE1C25" />
-    </svg>
-  );
-}
 
 export function WorkshopScene({
   hotspots,
@@ -129,7 +79,7 @@ export function WorkshopScene({
               className="object-cover brightness-[0.62] contrast-[1.08]"
             />
           ) : (
-            <SceneFloor2D hotspots={hotspots} />
+            <FloorPlan hotspots={hotspots} />
           )}
           <BaySpotlightLayer hotspots={hotspots} activeId={activeId} />
           {hotspots.map((hotspot) => {
