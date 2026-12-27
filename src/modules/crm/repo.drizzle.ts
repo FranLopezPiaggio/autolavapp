@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '../../core/db';
 import type { Database } from '../../core/db';
 import type { AuditEntry } from '../../core/audit';
@@ -7,8 +7,27 @@ import { clients } from '../../db/schema/clients';
 import { vehicles } from '../../db/schema/vehicles';
 import { appointments } from '../../db/schema/appointments';
 import { services } from '../../db/schema/services';
+import type { BodyType } from './plate';
 import type { CrmRepo } from './types';
 import type { AppointmentWithService, ClientRow, VehicleRow } from './types';
+
+function toClientRow(row: typeof clients.$inferSelect): ClientRow {
+  return { id: row.id, fullName: row.fullName, phone: row.phone, email: row.email };
+}
+
+function toVehicleRow(row: typeof vehicles.$inferSelect): VehicleRow {
+  return {
+    id: row.id,
+    clientId: row.clientId,
+    plate: row.plate,
+    brand: row.brand,
+    model: row.model,
+    year: row.year,
+    colorHex: row.colorHex,
+    bodyType: row.bodyType as BodyType | null,
+    model3dKey: row.model3dKey,
+  };
+}
 
 export function createDrizzleCrmRepo(drizzle: Database = db): CrmRepo {
   async function audit(entry: AuditEntry): Promise<void> {
@@ -23,29 +42,44 @@ export function createDrizzleCrmRepo(drizzle: Database = db): CrmRepo {
   }
 
   return {
-    async findClientByPhone(phone): Promise<ClientRow | null> {
+    async findClientByPhone(phone) {
       const [row] = await drizzle.select().from(clients).where(eq(clients.phone, phone));
-      return row ? { id: row.id, fullName: row.fullName, phone: row.phone } : null;
+      return row ? toClientRow(row) : null;
     },
 
-    async createClient(input): Promise<ClientRow> {
+    async createClient(input) {
       const [row] = await drizzle.insert(clients).values(input).returning();
-      return { id: row!.id, fullName: row!.fullName, phone: row!.phone };
+      return toClientRow(row!);
     },
 
-    async findVehicleByPlate(plate): Promise<VehicleRow | null> {
+    async getClient(clientId) {
+      const [row] = await drizzle.select().from(clients).where(eq(clients.id, clientId));
+      return row ? toClientRow(row) : null;
+    },
+
+    async findVehicleByPlate(plate) {
       const [row] = await drizzle.select().from(vehicles).where(eq(vehicles.plate, plate));
-      return row ? { id: row.id, clientId: row.clientId, plate: row.plate, brand: row.brand, model: row.model } : null;
+      return row ? toVehicleRow(row) : null;
     },
 
-    async createVehicle(input): Promise<VehicleRow> {
+    async getVehicle(vehicleId) {
+      const [row] = await drizzle.select().from(vehicles).where(eq(vehicles.id, vehicleId));
+      return row ? toVehicleRow(row) : null;
+    },
+
+    async createVehicle(input) {
       const [row] = await drizzle.insert(vehicles).values(input).returning();
-      return { id: row!.id, clientId: row!.clientId, plate: row!.plate, brand: row!.brand, model: row!.model };
+      return toVehicleRow(row!);
     },
 
-    async updateVehicle(id, patch): Promise<VehicleRow> {
+    async updateVehicle(id, patch) {
       const [row] = await drizzle.update(vehicles).set(patch).where(eq(vehicles.id, id)).returning();
-      return { id: row!.id, clientId: row!.clientId, plate: row!.plate, brand: row!.brand, model: row!.model };
+      return toVehicleRow(row!);
+    },
+
+    async listVehiclesByClient(clientId) {
+      const rows = await drizzle.select().from(vehicles).where(eq(vehicles.clientId, clientId)).orderBy(asc(vehicles.plate));
+      return rows.map(toVehicleRow);
     },
 
     async listAppointmentsByVehicle(vehicleId): Promise<AppointmentWithService[]> {

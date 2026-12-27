@@ -114,10 +114,23 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
 
   const crmRepo: CrmRepo = {
     findClientByPhone: () => Promise.resolve(null),
-    createClient: (input) => Promise.resolve({ id: CLIENT_ID, ...input }),
+    createClient: (input) => Promise.resolve({ id: CLIENT_ID, fullName: input.fullName, phone: input.phone, email: input.email ?? null }),
+    getClient: (id) => Promise.resolve({ id, fullName: 'Juan', phone: '+5491100000000', email: null }),
     findVehicleByPlate: () => Promise.resolve(null),
-    createVehicle: (input) => Promise.resolve({ id: VEHICLE_ID, brand: null, model: null, ...input }),
-    updateVehicle: (id, patch) => Promise.resolve({ id, clientId: CLIENT_ID, plate: 'AA123BC', brand: patch.brand ?? null, model: patch.model ?? null }),
+    getVehicle: (id) => Promise.resolve({ id, clientId: CLIENT_ID, plate: 'AA123BC', brand: null, model: null, year: null, colorHex: null, bodyType: null, model3dKey: null }),
+    createVehicle: (input) => Promise.resolve({
+      id: VEHICLE_ID,
+      clientId: input.clientId,
+      plate: input.plate,
+      brand: input.brand ?? null,
+      model: input.model ?? null,
+      year: input.year ?? null,
+      colorHex: input.colorHex ?? null,
+      bodyType: input.bodyType ?? null,
+      model3dKey: input.model3dKey ?? null,
+    }),
+    updateVehicle: (id, patch) => Promise.resolve({ id, clientId: CLIENT_ID, plate: 'AA123BC', brand: patch.brand ?? null, model: patch.model ?? null, year: patch.year ?? null, colorHex: patch.colorHex ?? null, bodyType: patch.bodyType ?? null, model3dKey: patch.model3dKey ?? null }),
+    listVehiclesByClient: () => Promise.resolve([]),
     listAppointmentsByVehicle: () => Promise.resolve([]),
     audit,
   };

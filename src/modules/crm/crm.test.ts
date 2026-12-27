@@ -3,7 +3,8 @@ import { NotFoundError, ValidationError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
 import type { AppointmentWithService } from './types';
 import type { CrmRepo, ClientRow, VehicleRow } from './types';
-import { getVehicleHistory, upsertClient, upsertVehicle } from './use-cases';
+import { detectPlateFormat, normalizePlate } from './plate';
+import { getVehicleByPlate, getVehicleHistory, listClientVehicles, registerClientWithVehicle, upsertClient, upsertVehicle } from './use-cases';
 
 function createFakeRepo(): { repo: CrmRepo; auditLog: AuditEntry[]; clientList: ClientRow[]; vehicleList: VehicleRow[]; appointmentList: AppointmentWithService[] } {
   const auditLog: AuditEntry[] = [];
@@ -16,13 +17,30 @@ function createFakeRepo(): { repo: CrmRepo; auditLog: AuditEntry[]; clientList: 
   const repo: CrmRepo = {
     findClientByPhone: (phone) => Promise.resolve(clientList.find((c) => c.phone === phone) ?? null),
     createClient: (input) => {
-      const row: ClientRow = { id: nextId(), ...input };
+      const row: ClientRow = {
+        id: nextId(),
+        fullName: input.fullName,
+        phone: input.phone,
+        email: input.email ?? null,
+      };
       clientList.push(row);
       return Promise.resolve(row);
     },
+    getClient: (clientId) => Promise.resolve(clientList.find((c) => c.id === clientId) ?? null),
     findVehicleByPlate: (plate) => Promise.resolve(vehicleList.find((v) => v.plate === plate) ?? null),
+    getVehicle: (vehicleId) => Promise.resolve(vehicleList.find((v) => v.id === vehicleId) ?? null),
     createVehicle: (input) => {
-      const row: VehicleRow = { id: nextId(), plate: input.plate, brand: input.brand ?? null, model: input.model ?? null, clientId: input.clientId };
+      const row: VehicleRow = {
+        id: nextId(),
+        clientId: input.clientId,
+        plate: input.plate,
+        brand: input.brand ?? null,
+        model: input.model ?? null,
+        year: input.year ?? null,
+        colorHex: input.colorHex ?? null,
+        bodyType: input.bodyType ?? null,
+        model3dKey: input.model3dKey ?? null,
+      };
       vehicleList.push(row);
       return Promise.resolve(row);
     },
@@ -31,6 +49,7 @@ function createFakeRepo(): { repo: CrmRepo; auditLog: AuditEntry[]; clientList: 
       Object.assign(row, patch);
       return Promise.resolve(row);
     },
+    listVehiclesByClient: (clientId) => Promise.resolve(vehicleList.filter((v) => v.clientId === clientId)),
     listAppointmentsByVehicle: (vehicleId) =>
       Promise.resolve(appointmentList.filter((a) => a.vehicleId === vehicleId)),
     audit: (entry) => {
@@ -132,5 +151,68 @@ describe('crm: historial por patente', () => {
   it('falla con NotFoundError para patentes desconocidas', async () => {
     const { repo } = createFakeRepo();
     await expect(getVehicleHistory(repo, { plate: 'ZZ999ZZ' })).rejects.toThrow(NotFoundError);
+  });
+});
+
+describe('crm: patente normalizada y formato', () => {
+  it('normaliza espacios, guiones y minúsculas', () => {
+    expect(normalizePlate('ab 123 cd')).toBe('AB123CD');
+    expect(normalizePlate('aa-123-bc')).toBe('AA123BC');
+  });
+
+  it('detecta formato Mercosur, legacy y custom', () => {
+    expect(detectPlateFormat('ab 123 cd')).toBe('mercosur');
+    expect(detectPlateFormat('ABC123')).toBe('legacy');
+    expect(detectPlateFormat('A1B2C3D')).toBe('custom');
+  });
+});
+
+describe('crm: garaje del cliente', () => {
+  it('registra cliente con vehículo y atributos 2D/3D en un solo caso de uso', async () => {
+    const { repo, clientList, vehicleList } = createFakeRepo();
+    const { client, vehicle } = await registerClientWithVehicle(repo, {
+      fullName: 'Ana López',
+      phone: '+5491100001234',
+      email: 'ana@example.com',
+      plate: 'ab 123 cd',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2022,
+      colorHex: '#EE1C25',
+      bodyType: 'sedan',
+      model3dKey: 'corolla_2022',
+    });
+    expect(client.email).toBe('ana@example.com');
+    expect(vehicle.plate).toBe('AB123CD');
+    expect(vehicle.bodyType).toBe('sedan');
+    expect(vehicle.colorHex).toBe('#EE1C25');
+    expect(clientList).toHaveLength(1);
+    expect(vehicleList).toHaveLength(1);
+
+    const vehicles = await listClientVehicles(repo, client.id);
+    expect(vehicles).toEqual([vehicle]);
+    const found = await getVehicleByPlate(repo, 'AB123CD');
+    expect(found.client.id).toBe(client.id);
+    expect(found.vehicle.model3dKey).toBe('corolla_2022');
+  });
+
+  it('rechaza colorHex o bodyType inválidos', async () => {
+    const { repo } = createFakeRepo();
+    await expect(
+      registerClientWithVehicle(repo, {
+        fullName: 'Ana',
+        phone: '+5491100001234',
+        plate: 'AA123BC',
+        colorHex: 'rojo',
+      }),
+    ).rejects.toThrow(ValidationError);
+    await expect(
+      registerClientWithVehicle(repo, {
+        fullName: 'Ana',
+        phone: '+5491100001234',
+        plate: 'AA123BC',
+        bodyType: 'cochizo',
+      }),
+    ).rejects.toThrow(ValidationError);
   });
 });
