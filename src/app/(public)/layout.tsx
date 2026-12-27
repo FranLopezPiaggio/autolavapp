@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { SiteHeader } from '@/components/modules/cms/SiteHeader';
+import { Navbar } from '@/components/layout/Navbar';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <Navbar />
       <main className="flex-1">{children}</main>
       <footer className="border-t border-[#2A2A2E] py-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-xs text-[#A1A1AA] sm:flex-row sm:items-center sm:justify-between">

@@ -28,34 +28,21 @@ export default async function HomePage() {
     <CloudIntro>
       <div className="cloud-intro__sticky">
         <CloudLayers />
-        <div className="cloud-intro__hero mx-auto w-full max-w-6xl px-4 pt-16">
-          <div className="prime-banner -mx-4 mb-8 w-[calc(100%+2rem)]">Chapa · Pintura · Estética vehicular</div>
-          <span className="prime-watermark absolute right-4 top-20 z-10">Autolavapp · Prime</span>
+        <div className="cloud-intro__hero mx-auto w-full max-w-6xl px-4 pt-24">
           <div className="t-stagger is-shown max-w-5xl">
             <h1 className="racing-title t-stagger-line t-stagger-line--1 text-5xl sm:text-7xl lg:text-8xl">
               <span className="impact-red">{keyword}</span> {rest.join(' ')}
             </h1>
-            {hero?.subtitle && (
-              <p className="t-stagger-line t-stagger-line--2 mt-6 max-w-xl text-base text-[#E4E4E7] sm:text-lg">
-                {hero.subtitle}
-              </p>
-            )}
           </div>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#taller" className="btn-racing btn-racing--primary t-press">
-              Explorar servicios
-            </a>
-            <a href="/reservar" className="btn-racing btn-racing--ghost t-press">
+          <div className="mt-9 flex flex-wrap items-center gap-6">
+            <a href="/reservar" className="btn-racing btn-racing--primary t-press">
               Reservar turno
             </a>
-          </div>
-          <div className="mt-14 flex items-center gap-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-[0.2em] text-[#D4D4D8]">
-            <span className="bay-number">0{hotspots.length}</span> Etapas del recorrido
-            <span className="h-1 w-8 bg-[var(--site-primary)]" />
-            <span>Disponibilidad en tiempo real</span>
+            <span className="font-[family-name:var(--site-font-condensed)] text-xs uppercase tracking-[0.2em] text-[#D4D4D8]">
+              Deslizá para abrir ↓
+            </span>
           </div>
         </div>
-        <div className="motorsport-stripe absolute inset-x-0 bottom-0 h-1" />
       </div>
 
       <div className="cloud-scene-frame">
