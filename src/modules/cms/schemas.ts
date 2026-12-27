@@ -97,3 +97,10 @@ export type BlockType = keyof typeof blockSchemas;
 export const blockTypeSchema = z.enum(
   Object.keys(blockSchemas) as [BlockType, ...BlockType[]],
 );
+
+export function parseSectionData(type: string, data: unknown): unknown | null {
+  const parsedType = blockTypeSchema.safeParse(type);
+  if (!parsedType.success) return null;
+  const parsed = blockSchemas[parsedType.data].safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
