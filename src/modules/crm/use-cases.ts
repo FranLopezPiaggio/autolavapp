@@ -124,3 +124,11 @@ export async function getVehicleHistory(
   const appointments = await repo.listAppointmentsByVehicle(vehicle.id);
   return { plate: vehicle.plate, appointments };
 }
+
+export async function searchClients(repo: CrmRepo, input: unknown): Promise<ClientRow[]> {
+  const parsed = z.object({ query: z.string().min(2).max(80) }).safeParse(
+    typeof input === 'string' ? { query: input } : input,
+  );
+  if (!parsed.success) fail(parsed.error);
+  return repo.searchClients(parsed.data.query);
+}

@@ -33,7 +33,7 @@ function createFakeRepo(): { repo: CatalogRepo; auditLog: AuditEntry[] } {
     listServices: (category?: ServiceCategory) =>
       Promise.resolve(category ? serviceList.filter((s) => s.category === category) : serviceList),
     createWorkBay: (input) => {
-      const row: WorkBayRow = { id: nextId(), blocked: false, ...input };
+      const row: WorkBayRow = { id: nextId(), name: input.name, category: input.category, isActive: true, sortOrder: input.sortOrder ?? 0, blocked: false };
       bayList.push(row);
       return Promise.resolve(row);
     },
@@ -43,6 +43,14 @@ function createFakeRepo(): { repo: CatalogRepo; auditLog: AuditEntry[] } {
       row.blocked = blocked;
       return Promise.resolve(row);
     },
+    setBayActive: (id, isActive) => {
+      const row = bayList.find((b) => b.id === id)!;
+      row.isActive = isActive;
+      return Promise.resolve(row);
+    },
+    listBayBlocks: () => Promise.resolve([]),
+    createBayBlock: (input) => Promise.resolve({ id: nextId(), workBayId: input.workBayId, startsAt: input.startsAt, endsAt: input.endsAt, reason: input.reason ?? null }),
+    deleteBayBlock: () => Promise.resolve(),
     audit: (entry) => {
       auditLog.push(entry);
       return Promise.resolve();

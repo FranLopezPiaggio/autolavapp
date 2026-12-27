@@ -8,3 +8,4 @@ export * from './message-templates';
 export * from './messages';
 export * from './audit-log';
 export * from './scene-hotspots';
+export * from './bay-blocks';

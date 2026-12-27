@@ -32,6 +32,7 @@ export interface WorkBayRef {
   id: string;
   name: string;
   category: ServiceCategory;
+  isActive: boolean;
   blocked: boolean;
 }
 

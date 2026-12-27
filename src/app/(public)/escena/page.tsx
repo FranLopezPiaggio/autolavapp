@@ -1,8 +1,7 @@
 import { WorkshopScene } from '@/components/modules/scene/WorkshopScene';
-import { createDrizzleSceneRepo } from '@/modules/scene/repo.drizzle';
-import { listSceneHotspots } from '@/modules/scene/use-cases';
+import { getPublicSceneData } from '@/modules/scene/index';
 
 export default async function EscenaPage() {
-  const hotspots = await listSceneHotspots(createDrizzleSceneRepo());
+  const hotspots = await getPublicSceneData();
   return <WorkshopScene hotspots={hotspots} />;
 }

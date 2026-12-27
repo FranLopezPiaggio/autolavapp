@@ -50,6 +50,17 @@ function createFakeRepo(): { repo: CrmRepo; auditLog: AuditEntry[]; clientList: 
       return Promise.resolve(row);
     },
     listVehiclesByClient: (clientId) => Promise.resolve(vehicleList.filter((v) => v.clientId === clientId)),
+    searchClients: (query) => {
+      const q = query.toLowerCase();
+      return Promise.resolve(
+        clientList.filter(
+          (c) =>
+            c.fullName.toLowerCase().includes(q) ||
+            c.phone.includes(q) ||
+            vehicleList.some((v) => v.clientId === c.id && v.plate.toLowerCase().includes(q)),
+        ),
+      );
+    },
     listAppointmentsByVehicle: (vehicleId) =>
       Promise.resolve(appointmentList.filter((a) => a.vehicleId === vehicleId)),
     audit: (entry) => {

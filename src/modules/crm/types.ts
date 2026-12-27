@@ -56,6 +56,7 @@ export interface CrmRepo {
     model3dKey?: string | undefined;
   }): Promise<VehicleRow>;
   listVehiclesByClient(clientId: string): Promise<VehicleRow[]>;
+  searchClients(query: string): Promise<ClientRow[]>;
   listAppointmentsByVehicle(vehicleId: string): Promise<AppointmentWithService[]>;
   audit(entry: AuditEntry): Promise<void>;
 }

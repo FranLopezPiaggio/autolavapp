@@ -3,7 +3,7 @@ import { createDrizzleCatalogRepo } from '../../modules/catalog/repo.drizzle';
 import { createDrizzleBookingRepo } from '../../modules/booking/repo.drizzle';
 import { createDrizzleCrmRepo } from '../../modules/crm/repo.drizzle';
 import { createDrizzleMessagingRepo } from '../../modules/messaging/repo.drizzle';
-import { createDrizzleSceneRepo } from '../../modules/scene/repo.drizzle';
+import { createDrizzleSceneRepo } from '../../modules/scene/queries';
 import { createDrizzleAnalyticsRepo } from '../../modules/analytics/repo.drizzle';
 import { MockNotificationProvider } from '../../modules/messaging/provider';
 import type { McpContext, McpScope } from './scopes';

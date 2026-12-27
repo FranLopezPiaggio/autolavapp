@@ -19,7 +19,7 @@ const VEHICLE_ID = '00000000-0000-4000-8000-000000000005';
 function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; auditLog: AuditEntry[]; services: ServiceRow[]; messages: MessageRow[] } {
   const auditLog: AuditEntry[] = [];
   const services: ServiceRow[] = [];
-  const bays: WorkBayRow[] = [{ id: BAY_ID, name: 'Baya Q1', category: 'quick_wash', blocked: false }];
+  const bays: WorkBayRow[] = [{ id: BAY_ID, name: 'Baya Q1', category: 'quick_wash', isActive: true, sortOrder: 0, blocked: false }];
   const sections: CmsSectionRow[] = [];
   const messages: MessageRow[] = [];
   const templates: TemplateRow[] = [
@@ -73,7 +73,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
     },
     listServices: () => Promise.resolve(services),
     createWorkBay: (input) => {
-      const row: WorkBayRow = { id: BAY_ID, blocked: false, ...input };
+      const row: WorkBayRow = { id: BAY_ID, name: input.name, category: input.category, isActive: true, sortOrder: input.sortOrder ?? 0, blocked: false };
       bays.push(row);
       return Promise.resolve(row);
     },
@@ -83,6 +83,14 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
       row.blocked = blocked;
       return Promise.resolve(row);
     },
+    setBayActive: (id, isActive) => {
+      const row = bays.find((b) => b.id === id)!;
+      row.isActive = isActive;
+      return Promise.resolve(row);
+    },
+    listBayBlocks: () => Promise.resolve([]),
+    createBayBlock: (input) => Promise.resolve({ id: '00000000-0000-4000-8000-000000000013', workBayId: input.workBayId, startsAt: input.startsAt, endsAt: input.endsAt, reason: input.reason ?? null }),
+    deleteBayBlock: () => Promise.resolve(),
     audit,
   };
 
@@ -90,6 +98,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
     getService: (id) => Promise.resolve(services.find((s) => s.id === id) ? { id: SERVICE_ID, name: 'Lavado Express', category: 'quick_wash', durationMinutes: 30, active: true } : null),
     listWorkBays: () => Promise.resolve(bays),
     listActiveAppointments: () => Promise.resolve([]),
+    listBayBlocks: () => Promise.resolve([]),
     createAppointment: (input) => Promise.resolve({
       id: '00000000-0000-4000-8000-000000000010',
       clientId: input.clientId,
@@ -136,6 +145,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
     }),
     updateVehicle: (id, patch) => Promise.resolve({ id, clientId: CLIENT_ID, plate: 'AA123BC', brand: patch.brand ?? null, model: patch.model ?? null, year: patch.year ?? null, colorHex: patch.colorHex ?? null, bodyType: patch.bodyType ?? null, model3dKey: patch.model3dKey ?? null }),
     listVehiclesByClient: () => Promise.resolve([]),
+    searchClients: (query) => Promise.resolve(query ? [] : []),
     listAppointmentsByVehicle: () => Promise.resolve([]),
     audit,
   };
@@ -195,7 +205,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
 }
 
 describe('mcp: catálogo de resources y tools', () => {
-  it('expone los 7 resources requeridos', () => {
+  it('expone los 9 resources requeridos', () => {
     expect(MCP_RESOURCES.map((r) => r.uri)).toEqual([
       'site://theme',
       'site://pages/{slug}',
@@ -204,14 +214,20 @@ describe('mcp: catálogo de resources y tools', () => {
       'booking://work_bays',
       'messaging://templates',
       'specs://{module}',
+      'scene://hotspots',
+      'booking://appointments/today',
     ]);
   });
 
   it('mapea las tools 1:1 a los módulos y respeta la jerarquía de scopes', () => {
-    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(20);
+    expect(MCP_TOOLS.length).toBeGreaterThanOrEqual(26);
     expect(MCP_TOOLS.map((t) => t.name)).toContain('scene.listHotspots');
-    expect(MCP_TOOLS.map((t) => t.name)).toContain('cms.toggleSectionVisibility');
-    expect(MCP_TOOLS.map((t) => t.name)).toContain('analytics.getDailyKpis');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('scene.updateHotspot');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('catalog.toggleServiceActive');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('catalog.toggleWorkBayActive');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('catalog.blockBaySlot');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('booking.listAppointments');
+    expect(MCP_TOOLS.map((t) => t.name)).toContain('crm.searchClients');
     expect(hasScope('read_only', 'cms_editor')).toBe(false);
     expect(hasScope('cms_editor', 'ops_admin')).toBe(false);
     expect(hasScope('ops_admin', 'read_only')).toBe(true);

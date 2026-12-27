@@ -3,7 +3,7 @@
 import { AppError } from '@/core/errors';
 import { createDrizzleCrmRepo } from '@/modules/crm/repo.drizzle';
 import { listClientVehicles, registerClientWithVehicle } from '@/modules/crm/use-cases';
-import { normalizePlate } from '@/modules/crm/plate';
+import { normalizePlate, type BodyType } from '@/modules/crm/plate';
 
 export type GarageResult<T> = { success: true; data: T } | { success: false; error: string };
 
@@ -31,7 +31,7 @@ export async function saveVehicleAction(input: {
   model?: string;
   year?: number;
   colorHex?: string;
-  bodyType?: 'sedan' | 'hatchback' | 'suv' | 'pickup' | 'coupe';
+  bodyType?: BodyType;
   model3dKey?: string;
 }): Promise<GarageResult<{ plate: string; clientId: string; vehicleId: string }>> {
   try {

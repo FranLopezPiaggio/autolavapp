@@ -44,20 +44,32 @@ export function canTransition(from: AppointmentStatus, to: AppointmentStatus): b
   return toIndex !== -1 && fromIndex !== -1 && toIndex === fromIndex + 1;
 }
 
+export interface BayBlockRef {
+  workBayId?: string | undefined;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+export function blocksOverlap(startsAt: Date, endsAt: Date, blocks: BayBlockRef[]): boolean {
+  return blocks.some((block) => slotsOverlap(startsAt, endsAt, block.startsAt, block.endsAt));
+}
+
 export function candidateBays(workBays: WorkBayRef[], service: ServiceRef): WorkBayRef[] {
-  return workBays.filter((bay) => bay.category === service.category && !bay.blocked);
+  return workBays.filter((bay) => bay.category === service.category && !bay.blocked && bay.isActive);
 }
 
 export function calculateFreeSlots(input: {
   service: ServiceRef;
   workBays: WorkBayRef[];
   appointments: AppointmentRow[];
+  bayBlocks?: BayBlockRef[] | undefined;
   day: Date;
 }): FreeSlot[] {
   const { service, workBays, appointments, day } = input;
   if (!isDayOpen(day)) return [];
 
   const active = appointments.filter((appointment) => appointment.status !== 'cancelado');
+  const blocks = input.bayBlocks ?? [];
   const bays = candidateBays(workBays, service);
   const durationMs = service.durationMinutes * 60_000;
   const slots: FreeSlot[] = [];
@@ -74,6 +86,10 @@ export function calculateFreeSlots(input: {
       !active.some(
         (appointment) =>
           appointment.workBayId === b.id && slotsOverlap(startsAt, endsAt, appointment.startsAt, appointment.endsAt),
+      ) && !blocks.some(
+        (block) =>
+          (block.workBayId === undefined || block.workBayId === b.id) &&
+          slotsOverlap(startsAt, endsAt, block.startsAt, block.endsAt),
       ),
     );
     if (bay) slots.push({ startsAt, endsAt, workBayId: bay.id });

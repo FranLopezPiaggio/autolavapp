@@ -9,7 +9,7 @@ import * as booking from '../../modules/booking/use-cases';
 import * as crm from '../../modules/crm/use-cases';
 import * as messaging from '../../modules/messaging/use-cases';
 import { CLOSING_HOUR, OPENING_HOUR, SLOT_STEP_MINUTES, STATUS_FLOW } from '../../modules/booking/rules';
-import { listSceneHotspots } from '../../modules/scene/use-cases';
+import { listSceneHotspots, updateSceneHotspot } from '../../modules/scene/index';
 import { getAdminDayData } from '../../modules/analytics/use-cases';
 import { hasScope, type McpContext, type McpScope } from './scopes';
 
@@ -99,6 +99,28 @@ export const MCP_RESOURCES: readonly McpResourceDef[] = [
       const module = params?.module;
       if (!module || !/^[a-z0-9-]+$/.test(module)) throw new ValidationError('Módulo de spec inválido');
       return Promise.resolve(readFileSync(resolve(process.cwd(), 'specs', `${module}.feature`), 'utf8'));
+    },
+  },
+  {
+    name: 'scene_hotspots',
+    uri: 'scene://hotspots',
+    scope: 'read_only',
+    mimeType: 'application/json',
+    read: (ctx) => {
+      if (!ctx.sceneRepo) throw new ValidationError('SceneRepo no configurado');
+      return listSceneHotspots(ctx.sceneRepo);
+    },
+  },
+  {
+    name: 'appointments_today',
+    uri: 'booking://appointments/today',
+    scope: 'read_only',
+    mimeType: 'application/json',
+    read: async (ctx) => {
+      if (!ctx.analyticsRepo) throw new ValidationError('AnalyticsRepo no configurado');
+      const today = new Date().toISOString().slice(0, 10);
+      const data = await getAdminDayData(ctx.analyticsRepo, { day: today });
+      return data.agenda;
     },
   },
 ];
@@ -276,6 +298,79 @@ export const MCP_TOOLS: readonly McpToolDef[] = [
       if (!ctx.analyticsRepo) throw new ValidationError('AnalyticsRepo no configurado');
       const data = await getAdminDayData(ctx.analyticsRepo, { day: String(args.day).slice(0, 10) });
       return data.kpis;
+    },
+  },
+  {
+    name: 'catalog.toggleServiceActive',
+    description: 'Activa o pausa un servicio (impacta la home cenital)',
+    scope: 'ops_admin',
+    mutating: true,
+    inputSchema: z.object({ id: uuid, active: z.boolean() }),
+    run: (ctx, args) => catalog.updateService(ctx.catalogRepo, args, auditMeta(ctx)),
+  },
+  {
+    name: 'catalog.toggleWorkBayActive',
+    description: 'Activa o desactiva una bahía de trabajo',
+    scope: 'ops_admin',
+    mutating: true,
+    inputSchema: z.object({ bayId: uuid, isActive: z.boolean() }),
+    run: (ctx, args) => catalog.setWorkBayActive(ctx.catalogRepo, args, auditMeta(ctx)),
+  },
+  {
+    name: 'catalog.blockBaySlot',
+    description: 'Bloquea una franja horaria de una bahía (bay_blocks)',
+    scope: 'ops_admin',
+    mutating: true,
+    inputSchema: z.object({ workBayId: uuid, startsAt: isoDate, endsAt: isoDate, reason: z.string().optional() }),
+    run: async (ctx, args) =>
+      catalog.blockBaySlot(
+        ctx.catalogRepo,
+        { ...args, startsAt: new Date(args.startsAt as string), endsAt: new Date(args.endsAt as string) },
+        auditMeta(ctx),
+      ),
+  },
+  {
+    name: 'booking.listAppointments',
+    description: 'Lista los turnos de un día',
+    scope: 'read_only',
+    mutating: false,
+    inputSchema: z.object({ day: isoDate }),
+    run: async (ctx, args) => {
+      if (!ctx.analyticsRepo) throw new ValidationError('AnalyticsRepo no configurado');
+      return getAdminDayData(ctx.analyticsRepo, { day: String(args.day).slice(0, 10) }).then((d) => d.agenda);
+    },
+  },
+  {
+    name: 'crm.searchClients',
+    description: 'Busca clientes por nombre, teléfono o patente',
+    scope: 'read_only',
+    mutating: false,
+    inputSchema: z.object({ query: z.string().min(2) }),
+    run: (ctx, args) => crm.searchClients(ctx.crmRepo, args.query),
+  },
+  {
+    name: 'scene.updateHotspot',
+    description: 'Edita un hotspot de la escena cenital (título, color de luz, rect, visibilidad)',
+    scope: 'cms_editor',
+    mutating: true,
+    inputSchema: z.object({
+      id: uuid,
+      title: z.string().min(1).optional(),
+      subtitle: z.string().optional(),
+      lightColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+      rect: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number(), radius: z.number().default(3) }).optional(),
+      zoomScale: z.number().min(1).max(1.8).optional(),
+      isVisible: z.boolean().optional(),
+      sortOrder: z.number().int().optional(),
+    }),
+    run: (ctx, args) => {
+      if (!ctx.sceneRepo) throw new ValidationError('SceneRepo no configurado');
+      return updateSceneHotspot(ctx.sceneRepo, args, {
+        actor: `mcp:${ctx.scope}`,
+        actorType: 'mcp_agent',
+        actorId: ctx.scope,
+        scope: ctx.scope,
+      });
     },
   },
 ];

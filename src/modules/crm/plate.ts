@@ -18,7 +18,7 @@ export function detectPlateFormat(plate: string): PlateFormat {
 
 export const plateSchema = z.string().min(6).max(10).transform(normalizePlate);
 
-export const bodyTypeSchema = z.enum(['sedan', 'hatchback', 'suv', 'pickup', 'coupe']);
+export const bodyTypeSchema = z.enum(['sedan', 'hatchback', 'suv', 'pickup', 'coupe', 'van', 'moto']);
 export type BodyType = z.output<typeof bodyTypeSchema>;
 
 export const colorHexSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Debe ser un color hex #RRGGBB');

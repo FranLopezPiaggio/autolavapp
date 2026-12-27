@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '../core/db';
 import {
   clients,
@@ -13,6 +13,17 @@ import {
   vehicles,
   workBays,
 } from './schema';
+
+import { SEED_HOTSPOTS } from '../modules/scene/seed-data';
+
+function slugify(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 const themeTokens = {
   colors: {
@@ -64,10 +75,17 @@ async function seed() {
 
   const allServicesInput = [...quickWashServices, ...detailingServices].map((entry) => ({
     ...entry,
+    slug: slugify(entry.name),
     category: (entry.durationMinutes <= 90 ? 'quick_wash' : 'detailing') as 'quick_wash' | 'detailing',
   }));
   await db.insert(services).values(allServicesInput).onConflictDoNothing({ target: services.name });
   const allServices = await db.select().from(services);
+  for (const service of allServices) {
+    if (!service.slug) {
+      await db.update(services).set({ slug: slugify(service.name) }).where(eq(services.id, service.id));
+    }
+  }
+  const servicesBySlug = new Map(allServices.map((s) => [s.slug ?? slugify(s.name), s]));
 
   await db
     .insert(sitePages)
@@ -169,34 +187,40 @@ async function seed() {
     ])
     .onConflictDoNothing({ target: messageTemplates.key });
 
-  const [existingHotspots] = await db.select({ id: sceneHotspots.id }).from(sceneHotspots).limit(1);
-  if (!existingHotspots && allBays.length >= 3 && allServices.length >= 5) {
-    await db.insert(sceneHotspots).values([
-      {
-        serviceId: allServices[0]!.id,
-        workBayId: allBays[0]!.id,
-        label: 'Box de lavado rápido',
-        xPct: 24,
-        yPct: 46,
-        zoomScale: '1.35',
-      },
-      {
-        serviceId: allServices[1]!.id,
-        workBayId: allBays[1]!.id,
-        label: 'Box de lavado completo',
-        xPct: 52,
-        yPct: 40,
-        zoomScale: '1.35',
-      },
-      {
-        serviceId: allServices[4]!.id,
-        workBayId: allBays[2]!.id,
-        label: 'Box de detailing',
-        xPct: 79,
-        yPct: 56,
-        zoomScale: '1.50',
-      },
-    ]);
+  await db
+    .delete(sceneHotspots)
+    .where(
+      and(
+        isNull(sceneHotspots.slug),
+        inArray(sceneHotspots.label, ['Box de lavado rápido', 'Box de lavado completo', 'Box de detailing']),
+      ),
+    );
+
+  const bayByName = new Map(allBays.map((b) => [b.name, b]));
+  for (const hotspot of SEED_HOTSPOTS) {
+    const service = servicesBySlug.get(hotspot.serviceSlug);
+    const bay = bayByName.get(hotspot.bayName);
+    if (!service || !bay) continue;
+    await db
+      .insert(sceneHotspots)
+      .values({
+        slug: hotspot.slug,
+        title: hotspot.title,
+        subtitle: hotspot.subtitle,
+        category: hotspot.category,
+        serviceId: service.id,
+        workBayId: bay.id,
+        rectX: hotspot.rect.x,
+        rectY: hotspot.rect.y,
+        rectWidth: hotspot.rect.width,
+        rectHeight: hotspot.rect.height,
+        rectRadius: hotspot.rect.radius,
+        lightColor: hotspot.lightColor,
+        zoomScale: hotspot.zoomScale,
+        sortOrder: hotspot.sortOrder,
+        isVisible: true,
+      })
+      .onConflictDoNothing({ target: sceneHotspots.slug });
   }
 
   await db

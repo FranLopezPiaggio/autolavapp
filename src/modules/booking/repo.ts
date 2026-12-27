@@ -6,6 +6,7 @@ export interface BookingRepo {
   getService(serviceId: string): Promise<ServiceRef | null>;
   listWorkBays(): Promise<WorkBayRef[]>;
   listActiveAppointments(workBayId: string, from: Date, to: Date): Promise<AppointmentRow[]>;
+  listBayBlocks(workBayId: string, from: Date, to: Date): Promise<Array<{ startsAt: Date; endsAt: Date }>>;
   createAppointment(input: {
     clientId: string;
     vehicleId: string;

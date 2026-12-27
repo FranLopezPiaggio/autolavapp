@@ -5,12 +5,9 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import type { SceneHotspotRow } from '@/modules/scene/types';
 
-function formatPrice(value: string | null): string | null {
-  if (!value) return null;
-  const amount = Number(value);
-  return Number.isFinite(amount)
-    ? `$${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(amount)}`
-    : value;
+function formatPrice(value: number | null): string | null {
+  if (value === null) return null;
+  return `$${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(value)}`;
 }
 
 function SceneLayer2D({ hotspots, activeId }: { hotspots: SceneHotspotRow[]; activeId: string | null }) {
@@ -77,9 +74,9 @@ export function WorkshopScene({ hotspots }: { hotspots: SceneHotspotRow[] }) {
               type="button"
               onClick={() => setActiveId(hotspot.id)}
               aria-pressed={activeId === hotspot.id}
-              aria-label={`${hotspot.label} · ${hotspot.bayName ?? ''}`}
+              aria-label={`${hotspot.title} · ${hotspot.bayName ?? ''}`}
               className="t-press t-focus-ring absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${hotspot.xPct}%`, top: `${hotspot.yPct}%` }}
+              style={{ left: `${hotspot.rect.x}%`, top: `${hotspot.rect.y}%` }}
             >
               <span
                 className={`flex min-h-11 items-center gap-2 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider ${
@@ -89,7 +86,7 @@ export function WorkshopScene({ hotspots }: { hotspots: SceneHotspotRow[] }) {
                 }`}
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-white" />
-                {hotspot.bayName ?? hotspot.label}
+                {hotspot.bayName ?? hotspot.title}
               </span>
             </button>
           ))}
@@ -99,13 +96,13 @@ export function WorkshopScene({ hotspots }: { hotspots: SceneHotspotRow[] }) {
       {active && (
         <aside className="racing-card mt-6 flex flex-col gap-4 border-l-4 border-l-[var(--site-primary)] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge tone={active.bayCategory === 'detailing' ? 'danger' : 'warning'} dot>
-              {active.bayCategory === 'detailing' ? 'Detailing' : 'Quick Wash'}
+            <Badge tone={active.category === 'detailing' ? 'danger' : 'warning'} dot>
+              {active.category === 'detailing' ? 'Detailing' : 'Quick Wash'}
             </Badge>
-            <h2 className="racing-title mt-2 text-2xl">{active.label}</h2>
+            <h2 className="racing-title mt-2 text-2xl">{active.title}</h2>
             <p className="mt-1 text-sm text-[var(--site-text-muted)]">
-              {active.serviceName ?? 'Servicio'} · {active.serviceDurationMin ?? '—'} min
-              {active.servicePrice ? ` · ${formatPrice(active.servicePrice)}` : ''}
+              {active.serviceName ?? 'Servicio'} · {active.durationMin ?? '—'} min
+              {active.priceFrom ? ` · ${formatPrice(active.priceFrom)}` : ''}
             </p>
           </div>
           {active.serviceId && (

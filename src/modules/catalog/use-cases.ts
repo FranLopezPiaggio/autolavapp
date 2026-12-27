@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { ValidationError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
-import { createServiceSchema, createWorkBaySchema, updateServiceSchema } from './schemas';
-import type { CatalogRepo, ServiceCategory, ServiceRow, WorkBayRow } from './types';
+import { createServiceSchema, createWorkBaySchema, setBayActiveSchema, bayBlockSchema, updateServiceSchema } from './schemas';
+import type { CatalogRepo, ServiceCategory, ServiceRow, WorkBayRow, BayBlockRow } from './types';
 
 type AuditMeta = Partial<Omit<AuditEntry, 'action' | 'entityType' | 'entityId'>>;
 
@@ -68,4 +68,55 @@ export async function setBayBlocked(repo: CatalogRepo, bayId: string, blocked: b
   const bay = await repo.setBayBlocked(bayId, blocked);
   await repo.audit(auditEntry(auditMeta, blocked ? 'work_bay.block' : 'work_bay.unblock', 'work_bay', bayId, { name: bay.name }));
   return bay;
+}
+
+export async function setWorkBayActive(
+  repo: CatalogRepo,
+  input: unknown,
+  auditMeta?: AuditMeta,
+): Promise<WorkBayRow> {
+  const parsed = setBayActiveSchema.safeParse(input);
+  if (!parsed.success) fail(parsed.error);
+  const bay = await repo.setBayActive(parsed.data.bayId, parsed.data.isActive);
+  await repo.audit(auditEntry(auditMeta, 'work_bay.active', 'work_bay', bay.id, { isActive: bay.isActive }));
+  return bay;
+}
+
+export async function blockBaySlot(
+  repo: CatalogRepo,
+  input: unknown,
+  auditMeta?: AuditMeta,
+): Promise<BayBlockRow> {
+  const parsed = bayBlockSchema.safeParse(input);
+  if (!parsed.success) fail(parsed.error);
+  const block = await repo.createBayBlock({
+    workBayId: parsed.data.workBayId,
+    startsAt: parsed.data.startsAt,
+    endsAt: parsed.data.endsAt,
+    ...(parsed.data.reason !== undefined ? { reason: parsed.data.reason } : {}),
+  });
+  await repo.audit(auditEntry(auditMeta, 'bay_block.create', 'bay_block', block.id, {
+    workBayId: block.workBayId,
+    startsAt: block.startsAt.toISOString(),
+    endsAt: block.endsAt.toISOString(),
+  }));
+  return block;
+}
+
+export async function unblockBaySlot(
+  repo: CatalogRepo,
+  blockId: string,
+  auditMeta?: AuditMeta,
+): Promise<void> {
+  await repo.deleteBayBlock(blockId);
+  await repo.audit(auditEntry(auditMeta, 'bay_block.delete', 'bay_block', blockId));
+}
+
+export async function listBayBlocks(
+  repo: CatalogRepo,
+  workBayId: string,
+  from: Date,
+  to: Date,
+): Promise<BayBlockRow[]> {
+  return repo.listBayBlocks(workBayId, from, to);
 }

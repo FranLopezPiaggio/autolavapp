@@ -28,10 +28,10 @@ const serviceQuick: ServiceRef = { id: SERVICE_QUICK, name: 'Lavado Express', ca
 const serviceDetail: ServiceRef = { id: SERVICE_DETAIL, name: 'Detailing', category: 'detailing', durationMinutes: 240, active: true };
 
 const bays: WorkBayRef[] = [
-  { id: BAY_Q1, name: 'Baya Q1', category: 'quick_wash', blocked: false },
-  { id: BAY_Q2, name: 'Baya Q2', category: 'quick_wash', blocked: false },
-  { id: BAY_Q3, name: 'Baya Q3', category: 'quick_wash', blocked: true },
-  { id: BAY_D1, name: 'Baya D1', category: 'detailing', blocked: false },
+  { id: BAY_Q1, name: 'Baya Q1', category: 'quick_wash', isActive: true, blocked: false },
+  { id: BAY_Q2, name: 'Baya Q2', category: 'quick_wash', isActive: true, blocked: false },
+  { id: BAY_Q3, name: 'Baya Q3', category: 'quick_wash', isActive: true, blocked: true },
+  { id: BAY_D1, name: 'Baya D1', category: 'detailing', isActive: true, blocked: false },
 ];
 
 function appointment(partial: Partial<AppointmentRow> & { startsAt: Date; endsAt: Date; workBayId: string }): AppointmentRow {
@@ -46,7 +46,7 @@ function appointment(partial: Partial<AppointmentRow> & { startsAt: Date; endsAt
   };
 }
 
-function fakeRepo(existing: AppointmentRow[] = []): BookingRepo {
+function fakeRepo(existing: AppointmentRow[] = [], bayBlocks: Array<{ workBayId: string; startsAt: Date; endsAt: Date }> = []): BookingRepo {
   const appointments: AppointmentRow[] = [...existing];
   const auditLog: AuditEntry[] = [];
   let seq = 0;
@@ -60,6 +60,12 @@ function fakeRepo(existing: AppointmentRow[] = []): BookingRepo {
         appointments.filter(
           (a) => a.workBayId === workBayId && a.status !== 'cancelado' && a.startsAt >= from && a.startsAt <= to,
         ),
+      ),
+    listBayBlocks: (workBayId, from, to) =>
+      Promise.resolve(
+        bayBlocks
+          .filter((b) => b.workBayId === workBayId && b.endsAt >= from && b.startsAt <= to)
+          .map(({ startsAt, endsAt }) => ({ startsAt, endsAt })),
       ),
     createAppointment: (input) => {
       const row: AppointmentRow = {
@@ -84,7 +90,7 @@ function fakeRepo(existing: AppointmentRow[] = []): BookingRepo {
     },
     listFreeSlots: (serviceId, day) => {
       const service = serviceId === SERVICE_QUICK ? serviceQuick : serviceDetail;
-      return Promise.resolve(calculateFreeSlots({ service, workBays: bays, appointments, day }));
+      return Promise.resolve(calculateFreeSlots({ service, workBays: bays, appointments, bayBlocks, day }));
     },
     audit: (entry) => {
       auditLog.push(entry);
@@ -237,5 +243,43 @@ describe('booking: transitionAppointment', () => {
     const repo = repoWithAppointment('confirmado');
     const cancelled = await transitionAppointment(repo, { appointmentId: APPT_1, to: 'cancelado' });
     expect(cancelled.status).toBe('cancelado');
+  });
+});
+
+describe('booking: bloqueos de franjas (bay_blocks)', () => {
+  it('calculateFreeSlots excluye bahías con franja bloqueada', () => {
+    const day = baseDate;
+    const block = {
+      workBayId: BAY_Q1,
+      startsAt: new Date(2026, 0, 15, 10, 0),
+      endsAt: new Date(2026, 0, 15, 11, 0),
+    };
+    const slots = calculateFreeSlots({
+      service: serviceQuick,
+      workBays: bays,
+      appointments: [],
+      bayBlocks: [block],
+      day,
+    });
+    const tenOclock = slots.find((s) => s.startsAt.getHours() === 10);
+    expect(tenOclock!.workBayId).toBe(BAY_Q2);
+  });
+
+  it('createAppointment falla con ConflictError si la bahía está bloqueada en esa franja', async () => {
+    const block = {
+      workBayId: BAY_Q1,
+      startsAt: new Date(2026, 0, 15, 10, 0),
+      endsAt: new Date(2026, 0, 15, 11, 0),
+    };
+    const repo = fakeRepo([], [block]);
+    await expect(
+      createAppointment(repo, {
+        clientId: CLIENT,
+        vehicleId: VEHICLE,
+        serviceId: SERVICE_QUICK,
+        workBayId: BAY_Q1,
+        startsAt: new Date(2026, 0, 15, 10, 0),
+      }),
+    ).rejects.toThrow(ConflictError);
   });
 });

@@ -16,6 +16,8 @@ const BODY_TYPES: Array<{ value: BodyType; label: string }> = [
   { value: 'suv', label: 'SUV' },
   { value: 'pickup', label: 'Pickup' },
   { value: 'coupe', label: 'Coupé' },
+  { value: 'van', label: 'Van' },
+  { value: 'moto', label: 'Moto' },
 ];
 
 const COLORS = ['#FFFFFF', '#0A0A0A', '#EE1C25', '#A8A8A8', '#303030', '#600000'];

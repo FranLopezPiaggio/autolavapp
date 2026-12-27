@@ -1,4 +1,4 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, ilike, or } from 'drizzle-orm';
 import { db } from '../../core/db';
 import type { Database } from '../../core/db';
 import type { AuditEntry } from '../../core/audit';
@@ -84,6 +84,24 @@ export function createDrizzleCrmRepo(drizzle: Database = db): CrmRepo {
     async listVehiclesByClient(clientId) {
       const rows = await drizzle.select().from(vehicles).where(eq(vehicles.clientId, clientId)).orderBy(asc(vehicles.plate));
       return rows.map(toVehicleRow);
+    },
+
+    async searchClients(query) {
+      const term = `%${query.trim()}%`;
+      const byNameOrPhone = await drizzle
+        .select()
+        .from(clients)
+        .where(or(ilike(clients.fullName, term), ilike(clients.phone, term)));
+      const byPlate = await drizzle
+        .select({ client: clients })
+        .from(vehicles)
+        .innerJoin(clients, eq(vehicles.clientId, clients.id))
+        .where(ilike(vehicles.plate, term));
+      const seen = new Map<string, ClientRow>();
+      for (const row of [...byNameOrPhone, ...byPlate.map((r) => r.client)]) {
+        seen.set(row.id, toClientRow(row));
+      }
+      return Array.from(seen.values());
     },
 
     async listAppointmentsByVehicle(vehicleId): Promise<AppointmentWithService[]> {

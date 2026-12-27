@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ValidationError, NotFoundError, ConflictError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
-import { canTransition, calculateFreeSlots, dayBounds, isWithinBusinessHours } from './rules';
+import { blocksOverlap, canTransition, calculateFreeSlots, dayBounds, isWithinBusinessHours } from './rules';
 import { createAppointmentSchema, transitionSchema } from './schemas';
 import type { BookingRepo } from './repo';
 import type { AppointmentRow, AppointmentStatus, FreeSlot } from './types';
@@ -55,7 +55,7 @@ export async function createAppointment(
   const { from, to } = dayBounds(startsAt);
 
   const allBays = await repo.listWorkBays();
-  let candidateBays = allBays.filter((bay) => bay.category === service.category && !bay.blocked);
+  let candidateBays = allBays.filter((bay) => bay.category === service.category && !bay.blocked && bay.isActive);
   if (parsed.data.workBayId) {
     candidateBays = candidateBays.filter((bay) => bay.id === parsed.data.workBayId);
     if (candidateBays.length === 0) {
@@ -65,9 +65,11 @@ export async function createAppointment(
 
   for (const bay of candidateBays) {
     const busy = await repo.listActiveAppointments(bay.id, from, to);
-    const free = !busy.some(
-      (appointment) => startsAt < appointment.endsAt && appointment.startsAt < endsAt,
-    );
+    const blocks = await repo.listBayBlocks(bay.id, from, to);
+    const free =
+      !busy.some(
+        (appointment) => startsAt < appointment.endsAt && appointment.startsAt < endsAt,
+      ) && !blocksOverlap(startsAt, endsAt, blocks);
     if (free) {
       const appointment = await repo.createAppointment({
         clientId,
