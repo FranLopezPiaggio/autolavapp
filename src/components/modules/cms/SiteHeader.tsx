@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 const NAV = [
   { href: '/', label: 'Inicio' },
-  { href: '/escena', label: 'El taller' },
+  { href: '/servicios', label: 'Servicios' },
   { href: '/reservar', label: 'Reservar' },
   { href: '/mi-garaje', label: 'Mi garaje' },
   { href: '/mi-vehiculo', label: 'Mi vehículo' },

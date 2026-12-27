@@ -1,117 +1,188 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import type { SceneHotspotRow } from '@/modules/scene/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { BaySpotlightLayer } from './BaySpotlightLayer';
+import { ServiceDetailCard } from './ServiceDetailCard';
+import { SceneControlsBar } from './SceneControlsBar';
+import type { SceneHotspot } from '@/modules/scene/schema';
 
-function formatPrice(value: number | null): string | null {
-  if (value === null) return null;
-  return `$${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(value)}`;
-}
-
-function SceneLayer2D({ hotspots, activeId }: { hotspots: SceneHotspotRow[]; activeId: string | null }) {
+function SceneFloor2D({ hotspots }: { hotspots: SceneHotspot[] }) {
   return (
-    <svg viewBox="0 0 1000 560" className="h-full w-full" role="img" aria-label="Plano 2D del taller con bahías de trabajo">
-      <rect width="1000" height="560" fill="#0A0A0A" />
-      {[0, 1, 2].map((index) => (
-        <g key={index}>
-          <rect x={40 + index * 315} y="60" width="285" height="440" fill="#1A1A1A" stroke="#303030" strokeWidth="2" />
-          <rect x={70 + index * 315} y="110" width="225" height="340" fill="#0A0A0A" stroke="#EE1C25" strokeWidth="2" />
-          {[0, 1, 2, 3].map((light) => (
-            <rect
-              key={light}
-              x={90 + index * 315}
-              y={140 + light * 78}
-              width="185"
-              height="8"
-              fill="var(--site-primary)"
-              opacity="0.65"
-            />
-          ))}
-          <text
-            x={182 + index * 315}
-            y="492"
-            textAnchor="middle"
-            fill={activeId === hotspots[index]?.id ? '#EE1C25' : '#A8A8A8'}
-            fontFamily="var(--site-font-condensed)"
-            fontSize="18"
-            fontWeight="700"
-            letterSpacing="3"
-          >
-            {hotspots[index]?.bayName ?? `BAHÍA 0${index + 1}`}
-          </text>
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="h-full w-full"
+      role="img"
+      aria-label="Planta cenital del taller con las bahías de servicio"
+    >
+      <rect width="100" height="100" fill="#0A0A0A" />
+      {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((v) => (
+        <g key={v} opacity="0.06" stroke="#FFFFFF" strokeWidth="0.12">
+          <line x1={v} y1="0" x2={v} y2="100" />
+          <line x1="0" y1={v} x2="100" y2={v} />
         </g>
       ))}
-      <rect x="0" y="0" width="1000" height="8" fill="var(--site-primary)" />
+      {hotspots.map((hotspot) => (
+        <g key={hotspot.id}>
+          <rect
+            x={hotspot.rect.x}
+            y={hotspot.rect.y}
+            width={hotspot.rect.width}
+            height={hotspot.rect.height}
+            rx={hotspot.rect.radius}
+            fill="#1A1A1A"
+            stroke="#303030"
+            strokeWidth="0.25"
+          />
+          <rect
+            x={hotspot.rect.x + 2}
+            y={hotspot.rect.y + 3}
+            width={hotspot.rect.width - 4}
+            height="1"
+            fill="#EE1C25"
+            opacity="0.55"
+          />
+          <rect
+            x={hotspot.rect.x + 2}
+            y={hotspot.rect.y + hotspot.rect.height / 2}
+            width={hotspot.rect.width - 4}
+            height="1"
+            fill="#EE1C25"
+            opacity="0.4"
+          />
+        </g>
+      ))}
+      <rect x="0" y="0" width="100" height="1.2" fill="#EE1C25" />
     </svg>
   );
 }
 
-export function WorkshopScene({ hotspots }: { hotspots: SceneHotspotRow[] }) {
-  const [activeId, setActiveId] = useState<string | null>(hotspots[0]?.id ?? null);
+export function WorkshopScene({
+  hotspots,
+  imageUrl,
+  onReserve,
+}: {
+  hotspots: SceneHotspot[];
+  imageUrl?: string | undefined;
+  onReserve?: ((hotspot: SceneHotspot) => void) | undefined;
+}) {
+  const [activeId, setActiveId] = useState<string | null>(null);
   const active = hotspots.find((hotspot) => hotspot.id === activeId) ?? null;
+  const buttonsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const close = useCallback(() => setActiveId(null), []);
+
+  useEffect(() => {
+    if (!activeId) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close();
+        buttonsRef.current.get(activeId)?.focus();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeId, close]);
+
   const zoom = active?.zoomScale ?? 1;
+  const origin = active
+    ? {
+        x: active.rect.x + active.rect.width / 2,
+        y: active.rect.y + active.rect.height / 2,
+      }
+    : { x: 50, y: 50 };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="prime-banner -mx-4 mb-8 w-[calc(100%+2rem)]">Recorré el taller tocá la bahía y reservá</div>
-      <Badge tone="danger" dot>Escena interactiva · Nivel 1 (2D)</Badge>
-      <h1 className="racing-title mt-3 text-3xl sm:text-5xl">Conocé nuestro box</h1>
-      <p className="mt-3 text-sm text-[var(--site-text-muted)]">
-        Tocá un punto para acercar la bahía, ver el servicio y reservar en un toque.
-      </p>
-
-      <div className="mt-8 overflow-hidden border border-[#303030]">
-        <div
-          className="relative aspect-[16/9] w-full origin-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{ transform: `scale(${zoom})` }}
-        >
-          <SceneLayer2D hotspots={hotspots} activeId={activeId} />
-          {hotspots.map((hotspot) => (
-            <button
-              key={hotspot.id}
-              type="button"
-              onClick={() => setActiveId(hotspot.id)}
-              aria-pressed={activeId === hotspot.id}
-              aria-label={`${hotspot.title} · ${hotspot.bayName ?? ''}`}
-              className="t-press t-focus-ring absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${hotspot.rect.x}%`, top: `${hotspot.rect.y}%` }}
-            >
-              <span
-                className={`flex min-h-11 items-center gap-2 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider ${
-                  activeId === hotspot.id
-                    ? 'border-white bg-[var(--site-primary)] text-white'
-                    : 'border-[var(--site-primary)] bg-[#0A0A0A]/90 text-white'
-                }`}
-              >
-                <span className="h-2.5 w-2.5 rounded-full bg-white" />
-                {hotspot.bayName ?? hotspot.title}
-              </span>
-            </button>
-          ))}
+    <section id="taller" className="mx-auto max-w-6xl px-4 pb-14 pt-10">
+      <div className="prime-banner -mx-4 mb-8 w-[calc(100%+2rem)]">Planta del taller · tocá una bahía para encender su luz</div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="racing-title text-2xl sm:text-4xl">Explorá las bahías</h2>
+          <p className="mt-2 text-sm text-[var(--site-text-muted)]">
+            Hover o tap sobre una bahía para ver el servicio, duración, precio y reservar.
+          </p>
         </div>
+        <span className="font-[family-name:var(--site-font-condensed)] text-xs uppercase tracking-[0.2em] text-[var(--site-primary)]">
+          {hotspots.length} bahías visibles
+        </span>
       </div>
 
-      {active && (
-        <aside className="racing-card mt-6 flex flex-col gap-4 border-l-4 border-l-[var(--site-primary)] p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge tone={active.category === 'detailing' ? 'danger' : 'warning'} dot>
-              {active.category === 'detailing' ? 'Detailing' : 'Quick Wash'}
-            </Badge>
-            <h2 className="racing-title mt-2 text-2xl">{active.title}</h2>
-            <p className="mt-1 text-sm text-[var(--site-text-muted)]">
-              {active.serviceName ?? 'Servicio'} · {active.durationMin ?? '—'} min
-              {active.priceFrom ? ` · ${formatPrice(active.priceFrom)}` : ''}
-            </p>
-          </div>
-          {active.serviceId && (
-            <Link href={`/reservar?servicio=${active.serviceId}`} className="btn-racing btn-racing--primary t-press shrink-0">
-              Reservar este box
-            </Link>
+      <div
+        className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded border border-[#303030] bg-[#0A0A0A]"
+        onMouseLeave={close}
+      >
+        <div
+          className="h-full w-full origin-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:transition-none"
+          style={{
+            transform: `scale(${zoom})`,
+            transformOrigin: `${origin.x}% ${origin.y}%`,
+          }}
+        >
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt="Vista cenital del taller"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1152px"
+              className="object-cover brightness-[0.62] contrast-[1.08]"
+            />
+          ) : (
+            <SceneFloor2D hotspots={hotspots} />
           )}
-        </aside>
-      )}
-    </div>
+          <BaySpotlightLayer hotspots={hotspots} activeId={activeId} />
+          {hotspots.map((hotspot) => {
+            const isActive = activeId === hotspot.id;
+            const cx = hotspot.rect.x + hotspot.rect.width / 2;
+            const cy = hotspot.rect.y + hotspot.rect.height / 2;
+            return (
+              <button
+                key={hotspot.id}
+                ref={(node) => {
+                  if (node) buttonsRef.current.set(hotspot.id, node);
+                  else buttonsRef.current.delete(hotspot.id);
+                }}
+                type="button"
+                onMouseEnter={() => setActiveId(hotspot.id)}
+                onFocus={() => setActiveId(hotspot.id)}
+                onClick={() => setActiveId(isActive ? null : hotspot.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setActiveId(hotspot.id);
+                  }
+                }}
+                aria-label={`${hotspot.title} · ${hotspot.bayName ?? 'bahía'}`}
+                aria-pressed={isActive}
+                className="t-press t-focus-ring absolute -translate-x-1/2 -translate-y-1/2"
+                style={{ left: `${cx}%`, top: `${cy}%` }}
+              >
+                <span
+                  className={`flex min-h-11 items-center gap-2 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider ${
+                    isActive
+                      ? 'border-white text-white'
+                      : 'border-[#303030] bg-[#0A0A0A]/90 text-white'
+                  }`}
+                  style={isActive ? { backgroundColor: hotspot.lightColor } : undefined}
+                >
+                  <span className="h-2.5 w-2.5 rounded-full bg-white" />
+                  {hotspot.bayName ?? hotspot.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,0.72) 100%)' }}
+          aria-hidden="true"
+        />
+        {active && <ServiceDetailCard hotspot={active} onClose={close} onReserve={onReserve} />}
+      </div>
+
+      <SceneControlsBar hotspots={hotspots} activeId={activeId} onSelect={setActiveId} />
+    </section>
   );
 }
