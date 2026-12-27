@@ -110,3 +110,27 @@ describe('scene: escena cenital data-driven', () => {
     await expect(getSceneHotspot(empty, ID)).rejects.toThrow(NotFoundError);
   });
 });
+
+describe('scene: seed de 6 slots en orden de flujo', () => {
+  it('SEED_HOTSPOTS define los 6 slots del recorrido en sort_order ascendente', async () => {
+    const { SEED_HOTSPOTS } = await import('./seed-data');
+    expect(SEED_HOTSPOTS.map((slot) => slot.slug)).toEqual([
+      'ingreso-check-in',
+      'lavado',
+      'detailing',
+      'chapa',
+      'pintura',
+      'checkout',
+    ]);
+    expect(SEED_HOTSPOTS.map((slot) => slot.category)).toEqual([
+      'reception',
+      'quick_wash',
+      'detailing',
+      'bodywork',
+      'paint',
+      'checkout',
+    ]);
+    expect(SEED_HOTSPOTS.map((slot) => slot.sortOrder)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(SEED_HOTSPOTS.every((slot) => slot.rect.x >= 0 && slot.rect.x + slot.rect.width <= 100)).toBe(true);
+  });
+});

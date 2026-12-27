@@ -39,9 +39,9 @@ function mapRow(row: {
     workBayId: row.hotspot.workBayId,
     camera3dPos: camera ?? null,
     serviceName: row.service?.name ?? null,
-    serviceActive: row.service?.active ?? false,
+    serviceActive: row.service?.active ?? true,
     bayName: row.bay?.name ?? null,
-    bayActive: row.bay?.isActive ?? false,
+    bayActive: row.bay?.isActive ?? true,
     bayBlocked: row.bay?.blocked ?? false,
   };
 }

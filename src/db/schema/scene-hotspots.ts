@@ -17,6 +17,9 @@ export const sceneCategory = pgEnum('scene_category', [
   'detailing',
   'reception',
   'inspection',
+  'bodywork',
+  'paint',
+  'checkout',
 ]);
 
 export const sceneHotspots = pgTable('scene_hotspots', {

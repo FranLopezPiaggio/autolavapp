@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import { db } from '../core/db';
 import {
   clients,
@@ -14,7 +14,7 @@ import {
   workBays,
 } from './schema';
 
-import { SEED_HOTSPOTS } from '../modules/scene/seed-data';
+import { SEED_HOTSPOTS, LEGACY_SEED_SLUGS } from '../modules/scene/seed-data';
 
 function slugify(value: string): string {
   return value
@@ -190,17 +190,16 @@ async function seed() {
   await db
     .delete(sceneHotspots)
     .where(
-      and(
+      or(
+        inArray(sceneHotspots.slug, [...LEGACY_SEED_SLUGS]),
         isNull(sceneHotspots.slug),
-        inArray(sceneHotspots.label, ['Box de lavado rápido', 'Box de lavado completo', 'Box de detailing']),
       ),
     );
 
   const bayByName = new Map(allBays.map((b) => [b.name, b]));
   for (const hotspot of SEED_HOTSPOTS) {
-    const service = servicesBySlug.get(hotspot.serviceSlug);
-    const bay = bayByName.get(hotspot.bayName);
-    if (!service || !bay) continue;
+    const service = hotspot.serviceSlug ? servicesBySlug.get(hotspot.serviceSlug) : undefined;
+    const bay = hotspot.bayName ? bayByName.get(hotspot.bayName) : undefined;
     await db
       .insert(sceneHotspots)
       .values({
@@ -208,8 +207,8 @@ async function seed() {
         title: hotspot.title,
         subtitle: hotspot.subtitle,
         category: hotspot.category,
-        serviceId: service.id,
-        workBayId: bay.id,
+        serviceId: service?.id ?? null,
+        workBayId: bay?.id ?? null,
         rectX: hotspot.rect.x,
         rectY: hotspot.rect.y,
         rectWidth: hotspot.rect.width,

@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
-export const sceneCategorySchema = z.enum(['quick_wash', 'detailing', 'reception', 'inspection']);
+export const sceneCategorySchema = z.enum([
+  'quick_wash',
+  'detailing',
+  'reception',
+  'inspection',
+  'bodywork',
+  'paint',
+  'checkout',
+]);
 export type SceneCategory = z.output<typeof sceneCategorySchema>;
 
 export const rectSchema = z.object({
@@ -44,6 +52,7 @@ export const updateHotspotSchema = z.object({
   id: z.uuid(),
   title: z.string().min(1).max(80).optional(),
   subtitle: z.string().max(200).optional(),
+  category: sceneCategorySchema.optional(),
   lightColor: hexColorSchema.optional(),
   rect: rectSchema.optional(),
   zoomScale: z.number().min(1).max(1.8).optional(),

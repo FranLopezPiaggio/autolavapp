@@ -357,6 +357,7 @@ export const MCP_TOOLS: readonly McpToolDef[] = [
       id: uuid,
       title: z.string().min(1).optional(),
       subtitle: z.string().optional(),
+      category: z.enum(['quick_wash', 'detailing', 'reception', 'inspection', 'bodywork', 'paint', 'checkout']).optional(),
       lightColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
       rect: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number(), radius: z.number().default(3) }).optional(),
       zoomScale: z.number().min(1).max(1.8).optional(),

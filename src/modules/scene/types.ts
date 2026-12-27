@@ -35,6 +35,7 @@ export interface SceneRepo {
   updateHotspot(id: string, patch: {
     title?: string | undefined;
     subtitle?: string | null | undefined;
+    category?: SceneCategory | undefined;
     lightColor?: string | undefined;
     rectX?: number | undefined;
     rectY?: number | undefined;
