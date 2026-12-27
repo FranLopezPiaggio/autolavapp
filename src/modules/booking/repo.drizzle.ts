@@ -129,6 +129,70 @@ export function createDrizzleBookingRepo(drizzle: Database = db): BookingRepo {
       });
     },
 
+    async createSequentialAppointments(input) {
+      return drizzle.transaction(async (tx) => {
+        const [bay] = await tx
+          .select()
+          .from(workBays)
+          .where(eq(workBays.id, input.workBayId))
+          .for('update');
+        if (!bay || bay.blocked || !bay.isActive) {
+          throw new ConflictError('La bahía no está disponible');
+        }
+
+        const first = input.items[0];
+        const last = input.items[input.items.length - 1];
+        if (!first || !last) throw new ConflictError('La nota no tiene servicios');
+
+        const overlapping = await tx
+          .select({ id: appointments.id })
+          .from(appointments)
+          .where(
+            and(
+              eq(appointments.workBayId, input.workBayId),
+              ne(appointments.status, 'cancelado'),
+              lt(appointments.startsAt, last.endsAt),
+              gt(appointments.endsAt, first.startsAt),
+            ),
+          )
+          .limit(1);
+        if (overlapping.length > 0) {
+          throw new ConflictError('La bahía ya tiene un turno en ese horario');
+        }
+
+        const blocking = await tx
+          .select({ id: bayBlocks.id })
+          .from(bayBlocks)
+          .where(
+            and(
+              eq(bayBlocks.workBayId, input.workBayId),
+              lt(bayBlocks.startsAt, last.endsAt),
+              gt(bayBlocks.endsAt, first.startsAt),
+            ),
+          )
+          .limit(1);
+        if (blocking.length > 0) {
+          throw new ConflictError('La bahía tiene una franja bloqueada en ese horario');
+        }
+
+        const rows = await tx
+          .insert(appointments)
+          .values(
+            input.items.map((item) => ({
+              clientId: input.clientId,
+              vehicleId: input.vehicleId,
+              serviceId: item.serviceId,
+              workBayId: input.workBayId,
+              startsAt: item.startsAt,
+              endsAt: item.endsAt,
+              notes: null,
+            })),
+          )
+          .returning();
+        return rows.map(toAppointmentRow);
+      });
+    },
+
     async getAppointment(id): Promise<AppointmentRow | null> {
       const [row] = await drizzle.select().from(appointments).where(eq(appointments.id, id));
       return row ? toAppointmentRow(row) : null;

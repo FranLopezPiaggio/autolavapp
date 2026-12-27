@@ -11,7 +11,7 @@ import {
   OPENING_HOUR,
   CLOSING_HOUR,
 } from './rules';
-import { createAppointment, transitionAppointment } from './use-cases';
+import { createAppointment, createNoteBooking, transitionAppointment } from './use-cases';
 
 const CLIENT = '00000000-0000-4000-8000-000000000001';
 const VEHICLE = '00000000-0000-4000-8000-000000000002';
@@ -81,6 +81,21 @@ function fakeRepo(existing: AppointmentRow[] = [], bayBlocks: Array<{ workBayId:
       };
       appointments.push(row);
       return Promise.resolve(row);
+    },
+    createSequentialAppointments: (input) => {
+      const rows: AppointmentRow[] = input.items.map((item) => ({
+        id: nextId(),
+        clientId: input.clientId,
+        vehicleId: input.vehicleId,
+        serviceId: item.serviceId,
+        workBayId: input.workBayId,
+        status: 'pendiente',
+        startsAt: item.startsAt,
+        endsAt: item.endsAt,
+        notes: null,
+      }));
+      appointments.push(...rows);
+      return Promise.resolve(rows);
     },
     getAppointment: (id) => Promise.resolve(appointments.find((a) => a.id === id) ?? null),
     updateStatus: (id, status) => {
@@ -281,5 +296,48 @@ describe('booking: bloqueos de franjas (bay_blocks)', () => {
         startsAt: new Date(2026, 0, 15, 10, 0),
       }),
     ).rejects.toThrow(ConflictError);
+  });
+});
+
+describe('booking: nota de reserva con turnos encadenados', () => {
+  const start = new Date(2026, 0, 15, 9, 0);
+  const base = {
+    clientId: CLIENT,
+    vehicleId: VEHICLE,
+    workBayId: BAY_Q1,
+    startsAt: start,
+  };
+
+  it('crea un turno por servicio encadenado con 15 min de separación', async () => {
+    const repo = fakeRepo();
+    const created = await createNoteBooking(repo, {
+      ...base,
+      items: [{ serviceId: SERVICE_QUICK }, { serviceId: SERVICE_QUICK }],
+    });
+    expect(created).toHaveLength(2);
+    expect(created.every((a) => a.status === 'pendiente')).toBe(true);
+    expect(created[0]!.startsAt.getTime()).toBe(start.getTime());
+    expect(created[0]!.endsAt.getTime()).toBe(start.getTime() + 30 * 60_000);
+    expect(created[1]!.startsAt.getTime()).toBe(start.getTime() + 45 * 60_000);
+    expect(created[1]!.endsAt.getTime()).toBe(start.getTime() + 75 * 60_000);
+  });
+
+  it('rechaza servicios de categoría incompatible con la bahía', async () => {
+    const repo = fakeRepo();
+    await expect(
+      createNoteBooking(repo, { ...base, items: [{ serviceId: SERVICE_DETAIL }] }),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  it('rechaza notas vacías o que exceden el horario de atención', async () => {
+    const repo = fakeRepo();
+    await expect(createNoteBooking(repo, { ...base, items: [] })).rejects.toThrow(ValidationError);
+    await expect(
+      createNoteBooking(repo, {
+        ...base,
+        startsAt: new Date(2026, 0, 15, 18, 30),
+        items: [{ serviceId: SERVICE_QUICK }, { serviceId: SERVICE_QUICK }],
+      }),
+    ).rejects.toThrow(ValidationError);
   });
 });

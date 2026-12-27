@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ValidationError, NotFoundError, ConflictError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
 import { blocksOverlap, canTransition, calculateFreeSlots, dayBounds, isWithinBusinessHours } from './rules';
-import { createAppointmentSchema, transitionSchema } from './schemas';
+import { createAppointmentSchema, createNoteBookingSchema, transitionSchema } from './schemas';
 import type { BookingRepo } from './repo';
 import type { AppointmentRow, AppointmentStatus, FreeSlot } from './types';
 
@@ -120,4 +120,59 @@ export async function transitionAppointment(
     }),
   );
   return updated;
+}
+
+const NOTE_GAP_MINUTES = 15;
+
+export async function createNoteBooking(
+  repo: BookingRepo,
+  input: unknown,
+  auditMeta?: AuditMeta,
+): Promise<AppointmentRow[]> {
+  const parsed = createNoteBookingSchema.safeParse(input);
+  if (!parsed.success) fail(parsed.error);
+  const { clientId, vehicleId, workBayId, startsAt, items } = parsed.data;
+
+  const bays = await repo.listWorkBays();
+  const bay = bays.find((candidate) => candidate.id === workBayId);
+  if (!bay || !bay.isActive || bay.blocked) {
+    throw new ValidationError('La bahía indicada no está disponible');
+  }
+
+  const segments: Array<{ serviceId: string; startsAt: Date; endsAt: Date }> = [];
+  let cursor = new Date(startsAt);
+
+  for (const [index, item] of items.entries()) {
+    const service = await repo.getService(item.serviceId);
+    if (!service || !service.active) {
+      throw new NotFoundError(`Servicio ${item.serviceId} no encontrado o inactivo`);
+    }
+    if (service.category !== bay.category) {
+      throw new ValidationError(`El servicio ${service.name} no corresponde a ${bay.name}`);
+    }
+    if (index > 0) {
+      cursor = new Date(cursor.getTime() + NOTE_GAP_MINUTES * 60_000);
+    }
+    if (!isWithinBusinessHours(cursor, service.durationMinutes)) {
+      throw new ValidationError('La secuencia de servicios excede el horario de atención');
+    }
+    const endsAt = new Date(cursor.getTime() + service.durationMinutes * 60_000);
+    segments.push({ serviceId: service.id, startsAt: new Date(cursor), endsAt });
+    cursor = endsAt;
+  }
+
+  const created = await repo.createSequentialAppointments({
+    clientId,
+    vehicleId,
+    workBayId,
+    items: segments,
+  });
+  await repo.audit(
+    auditEntry(auditMeta, 'note.booking.create', 'appointment', created[0]?.id ?? null, {
+      workBayId,
+      serviceIds: segments.map((segment) => segment.serviceId),
+      startsAt: startsAt.toISOString(),
+    }),
+  );
+  return created;
 }

@@ -110,6 +110,20 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
       endsAt: input.endsAt,
       notes: input.notes ?? null,
     }),
+    createSequentialAppointments: (input) =>
+      Promise.resolve(
+        input.items.map((item) => ({
+          id: '00000000-0000-4000-8000-000000000014',
+          clientId: input.clientId,
+          vehicleId: input.vehicleId,
+          serviceId: item.serviceId,
+          workBayId: input.workBayId,
+          status: 'pendiente',
+          startsAt: item.startsAt,
+          endsAt: item.endsAt,
+          notes: null,
+        })),
+      ),
     getAppointment: () => Promise.resolve(null),
     updateStatus: (_id, status) => Promise.resolve({
       id: '00000000-0000-4000-8000-000000000010',

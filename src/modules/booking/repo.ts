@@ -16,6 +16,12 @@ export interface BookingRepo {
     endsAt: Date;
     notes?: string;
   }): Promise<AppointmentRow>;
+  createSequentialAppointments(input: {
+    clientId: string;
+    vehicleId: string;
+    workBayId: string;
+    items: Array<{ serviceId: string; startsAt: Date; endsAt: Date }>;
+  }): Promise<AppointmentRow[]>;
   getAppointment(id: string): Promise<AppointmentRow | null>;
   updateStatus(id: string, status: AppointmentStatus): Promise<AppointmentRow>;
   listFreeSlots(serviceId: string, day: Date): Promise<FreeSlot[]>;

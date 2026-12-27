@@ -6,7 +6,7 @@ import { createDrizzleBookingRepo } from '@/modules/booking/repo.drizzle';
 import { createDrizzleCrmRepo } from '@/modules/crm/repo.drizzle';
 import { createDrizzleMessagingRepo } from '@/modules/messaging/repo.drizzle';
 import { WhatsAppLinkProvider } from '@/modules/messaging/provider';
-import { listFreeSlots, createAppointment } from '@/modules/booking/use-cases';
+import { listFreeSlots, createAppointment, createNoteBooking } from '@/modules/booking/use-cases';
 import { upsertClient, upsertVehicle, getVehicleHistory } from '@/modules/crm/use-cases';
 import { sendNotice } from '@/modules/messaging/use-cases';
 
@@ -154,5 +154,45 @@ export async function getVehiclePortalAction(plate: string): Promise<ActionResul
     };
   } catch (error) {
     return { success: false, error: error instanceof AppError ? error.message : 'No se pudo consultar el vehículo' };
+  }
+}
+
+export async function createNoteBookingAction(input: {
+  workBayId: string;
+  startsAt: string;
+  fullName: string;
+  phone: string;
+  plate: string;
+  items: string[];
+}): Promise<ActionResult<{
+  appointmentIds: string[];
+  startsAt: string;
+  endsAt: string;
+  plate: string;
+}>> {
+  try {
+    const crmRepo = createDrizzleCrmRepo();
+    const client = await upsertClient(crmRepo, { fullName: input.fullName, phone: input.phone });
+    const vehicle = await upsertVehicle(crmRepo, { clientId: client.id, plate: input.plate });
+
+    const created = await createNoteBooking(createDrizzleBookingRepo(), {
+      clientId: client.id,
+      vehicleId: vehicle.id,
+      workBayId: input.workBayId,
+      startsAt: new Date(input.startsAt),
+      items: input.items.map((serviceId) => ({ serviceId })),
+    });
+
+    return {
+      success: true,
+      data: {
+        appointmentIds: created.map((appointment) => appointment.id),
+        startsAt: created[0]!.startsAt.toISOString(),
+        endsAt: created[created.length - 1]!.endsAt.toISOString(),
+        plate: vehicle.plate,
+      },
+    };
+  } catch (error) {
+    return { success: false, error: error instanceof AppError ? error.message : 'No se pudo guardar la reserva' };
   }
 }
