@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
 import { BayOverlayLayer } from './BayOverlayLayer';
 import type { SceneHotspot } from '@/modules/scene/schema';
 
@@ -114,6 +115,7 @@ export function GarageScrollExperience({
       style.setProperty('--title-o', String(1 - titleOut));
       style.setProperty('--title-y', `${-36 * titleOut}px`);
       style.setProperty('--hint-o', String(1 - range(p, 0, 0.05)));
+      style.setProperty('--hint-pe', p < 0.05 ? 'auto' : 'none');
       style.setProperty('--facade-scale', String(1 + 0.06 * range(p, 0.45, 0.7) + 0.12 * dron));
       style.setProperty('--facade-o', String(1 - dron));
       style.setProperty('--plan-o', String(dron));
@@ -181,9 +183,6 @@ export function GarageScrollExperience({
               <a href="/reservar" className="btn-racing btn-racing--primary t-press min-h-11">
                 {ctaLabel}
               </a>
-              <span className="garage-scroll__hint font-[family-name:var(--site-font-condensed)] text-xs uppercase tracking-[0.2em] text-[#D4D4D8]">
-                Deslizá para abrir ↓
-              </span>
             </div>
           </div>
         </div>
@@ -191,6 +190,20 @@ export function GarageScrollExperience({
         <div ref={planRef} className="garage-scroll__plan absolute inset-0 z-20">
           <BayOverlayLayer hotspots={hotspots} activeId={activeId} onSelect={setActiveId} />
         </div>
+
+        <button
+          type="button"
+          aria-label="Ir al plano del taller"
+          onClick={() => {
+            const root = rootRef.current;
+            if (!root) return;
+            const travel = root.offsetHeight - window.innerHeight;
+            window.scrollTo({ top: root.offsetTop + travel * 0.9, behavior: 'smooth' });
+          }}
+          className="garage-scroll__arrow t-focus-ring absolute bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-[#06080B]/70 text-white backdrop-blur"
+        >
+          <ArrowDown size={20} aria-hidden="true" />
+        </button>
 
         {chipsReady && (
           <div

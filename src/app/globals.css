@@ -235,8 +235,25 @@ body {
   will-change: transform, opacity;
 }
 
-.garage-scroll__hint {
+.garage-scroll__arrow {
   opacity: var(--hint-o);
+  pointer-events: var(--hint-pe);
+}
+
+@keyframes hero-arrow-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(7px);
+    opacity: 1;
+  }
+}
+
+.garage-scroll__arrow svg {
+  animation: hero-arrow-bob 1.5s ease-in-out infinite;
 }
 
 .garage-scroll__plan {
@@ -252,5 +269,8 @@ body {
   .garage-scroll__plan {
     transform: none !important;
     transition: opacity 200ms ease-out !important;
+  }
+  .garage-scroll__arrow svg {
+    animation: none !important;
   }
 }
