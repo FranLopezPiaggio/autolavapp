@@ -34,6 +34,11 @@ function DetailBody({
   const bayServices = (services ?? []).filter(
     (service) => service.active && service.category === hotspot.category,
   );
+  const mainService =
+    bayServices.find((service) => service.id === hotspot.serviceId) ?? bayServices[0];
+  const extras = bayServices
+    .filter((service) => service.id !== mainService?.id)
+    .slice(0, 2);
 
   return (
     <div className="p-5">
@@ -58,49 +63,73 @@ function DetailBody({
           {price && <span className="font-bold">Desde ${price}</span>}
         </div>
       )}
-      {variant === 'service' && bayServices.length > 0 && hotspot.workBayId ? (
+      {variant === 'service' && mainService && hotspot.workBayId ? (
         <>
-          <p className="mt-4 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[var(--site-text-muted)]">
-            Agregá servicios a tu nota
-          </p>
-          <ul className="mt-2 space-y-1">
-            {bayServices.map((service) => {
-              const added = state.items.some((item) => item.serviceId === service.id);
-              return (
-                <li key={service.id} className="flex items-center justify-between gap-2 border-b border-white/10 pb-1">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold">{service.name}</p>
-                    <p className="text-xs text-[var(--site-text-muted)]">
-                      {service.durationMinutes} min · ${Number(service.basePrice).toLocaleString('es-AR')}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addItem(
-                        {
-                          serviceId: service.id,
-                          name: service.name,
-                          category: service.category,
-                          durationMinutes: service.durationMinutes,
-                          price: service.basePrice,
-                        },
-                        hotspot.workBayId!,
-                        hotspot.bayName ?? 'Bahía',
-                      )
-                    }
-                    aria-pressed={added}
-                    className={`t-press min-h-11 shrink-0 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase ${
-                      added ? 'border-[var(--site-success)] bg-[var(--site-success)] text-[#0A0A0A]' : 'border-[var(--site-primary)] text-white'
-                    }`}
-                  >
-                    {added ? '✓ Agregado' : '+ Agregar'}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <button type="button" onClick={openNotaModal} className="btn-racing btn-racing--primary t-press mt-5 w-full">
+          <button
+            type="button"
+            onClick={() =>
+              addItem(
+                {
+                  serviceId: mainService.id,
+                  name: mainService.name,
+                  category: mainService.category,
+                  durationMinutes: mainService.durationMinutes,
+                  price: mainService.basePrice,
+                },
+                hotspot.workBayId!,
+                hotspot.bayName ?? 'Bahía',
+              )
+            }
+            aria-pressed={state.items.some((item) => item.serviceId === mainService.id)}
+            className={`btn-racing t-press mt-5 w-full ${
+              state.items.some((item) => item.serviceId === mainService.id)
+                ? 'btn-racing--signal'
+                : 'btn-racing--primary'
+            }`}
+          >
+            {state.items.some((item) => item.serviceId === mainService.id)
+              ? '✓ Servicio guardado'
+              : 'Guardar servicio'}
+          </button>
+          {extras.length > 0 && (
+            <>
+              <p className="mt-4 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[var(--site-text-muted)]">
+                Extras
+              </p>
+              <div className="mt-2 space-y-1">
+                {extras.map((service) => {
+                  const added = state.items.some((item) => item.serviceId === service.id);
+                  return (
+                    <button
+                      key={service.id}
+                      type="button"
+                      onClick={() =>
+                        addItem(
+                          {
+                            serviceId: service.id,
+                            name: service.name,
+                            category: service.category,
+                            durationMinutes: service.durationMinutes,
+                            price: service.basePrice,
+                          },
+                          hotspot.workBayId!,
+                          hotspot.bayName ?? 'Bahía',
+                        )
+                      }
+                      aria-pressed={added}
+                      className={`t-press flex min-h-11 w-full items-center justify-between rounded border px-3 text-left font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase ${
+                        added ? 'border-[var(--site-success)] text-[var(--site-success)]' : 'border-white/25 text-white'
+                      }`}
+                    >
+                      <span>{service.name}</span>
+                      <span>{added ? '✓' : `+ $${Number(service.basePrice).toLocaleString('es-AR')}`}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          <button type="button" onClick={openNotaModal} className="btn-racing btn-racing--ghost t-press mt-4 w-full text-xs">
             Abrir mi nota
           </button>
         </>

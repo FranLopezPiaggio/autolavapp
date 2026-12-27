@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { NotaMini } from '@/components/modules/nota/NotaMini';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -51,6 +52,7 @@ export function Navbar() {
           >
             Mi garaje
           </Link>
+          <NotaMini />
           <Link
             href="/reservar"
             className={`btn-racing btn-racing--primary t-press min-h-11 px-4 text-xs transition-all duration-300 ${
