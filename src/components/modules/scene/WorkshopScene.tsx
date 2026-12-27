@@ -115,7 +115,6 @@ export function WorkshopScene({
                 type="button"
                 onMouseEnter={() => scheduleHover(hotspot.id)}
                 onMouseLeave={cancelHover}
-                onFocus={() => setActiveId(hotspot.id)}
                 onClick={() => setActiveId(isActive ? null : hotspot.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
