@@ -16,6 +16,7 @@ export interface SceneRepoHotspot {
   rectHeight: number;
   rectRadius: number;
   lightColor: string;
+  photoLayer?: string | null;
   zoomScale: number;
   isVisible: boolean;
   sortOrder: number;

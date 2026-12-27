@@ -24,6 +24,7 @@ const row: SceneRepoHotspot = {
   rectHeight: 82,
   rectRadius: 3,
   lightColor: '#EE1C25',
+  photoLayer: null,
   zoomScale: 1.18,
   isVisible: true,
   sortOrder: 2,
@@ -131,6 +132,7 @@ describe('scene: seed de 6 slots en orden de flujo', () => {
       'checkout',
     ]);
     expect(SEED_HOTSPOTS.map((slot) => slot.sortOrder)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(SEED_HOTSPOTS.map((slot) => slot.photoLayer)).toEqual([null, 'slot1-on', 'slot3-on', 'slot4-on', 'slot5-on', 'slot2-on']);
     expect(SEED_HOTSPOTS.every((slot) => slot.rect.x >= 0 && slot.rect.x + slot.rect.width <= 100)).toBe(true);
   });
 });

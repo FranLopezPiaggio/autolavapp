@@ -215,11 +215,30 @@ async function seed() {
         rectHeight: hotspot.rect.height,
         rectRadius: hotspot.rect.radius,
         lightColor: hotspot.lightColor,
+        photoLayer: hotspot.photoLayer,
         zoomScale: hotspot.zoomScale,
         sortOrder: hotspot.sortOrder,
         isVisible: true,
       })
-      .onConflictDoNothing({ target: sceneHotspots.slug });
+      .onConflictDoUpdate({
+        target: sceneHotspots.slug,
+        set: {
+          title: hotspot.title,
+          subtitle: hotspot.subtitle,
+          category: hotspot.category,
+          serviceId: service?.id ?? null,
+          workBayId: bay?.id ?? null,
+          rectX: hotspot.rect.x,
+          rectY: hotspot.rect.y,
+          rectWidth: hotspot.rect.width,
+          rectHeight: hotspot.rect.height,
+          rectRadius: hotspot.rect.radius,
+          lightColor: hotspot.lightColor,
+          photoLayer: hotspot.photoLayer,
+          zoomScale: hotspot.zoomScale,
+          sortOrder: hotspot.sortOrder,
+        },
+      });
   }
 
   await db

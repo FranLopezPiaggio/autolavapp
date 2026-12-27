@@ -32,6 +32,7 @@ export const sceneHotspotSchema = z.object({
   currency: z.string().default('ARS'),
   rect: rectSchema,
   lightColor: hexColorSchema.default('#EE1C25'),
+  photoLayer: z.string().max(40).nullable(),
   zoomScale: z.number().min(1).max(1.8).default(1.12),
   isVisible: z.boolean().default(true),
   sortOrder: z.number().int().default(0),

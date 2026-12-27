@@ -32,6 +32,7 @@ function mapRow(row: {
     rectHeight: row.hotspot.rectHeight,
     rectRadius: row.hotspot.rectRadius,
     lightColor: row.hotspot.lightColor,
+    photoLayer: row.hotspot.photoLayer,
     zoomScale: clampZoom(Number(row.hotspot.zoomScale)),
     isVisible: row.hotspot.isVisible,
     sortOrder: row.hotspot.sortOrder,

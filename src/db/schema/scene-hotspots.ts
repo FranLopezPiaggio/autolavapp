@@ -31,6 +31,7 @@ export const sceneHotspots = pgTable('scene_hotspots', {
   subtitle: text('subtitle'),
   category: sceneCategory('category').default('quick_wash'),
   lightColor: text('light_color').notNull().default('#EE1C25'),
+  photoLayer: text('photo_layer'),
   rectX: integer('rect_x').notNull().default(0),
   rectY: integer('rect_y').notNull().default(0),
   rectWidth: integer('rect_width').notNull().default(30),
