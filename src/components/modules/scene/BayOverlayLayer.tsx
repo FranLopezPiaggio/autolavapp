@@ -3,13 +3,16 @@
 import Image from 'next/image';
 import { ServiceDetailCard } from './ServiceDetailCard';
 import type { SceneHotspot } from '@/modules/scene/schema';
+import type { ServiceRow } from '@/modules/catalog/types';
 
 export function BayOverlayLayer({
   hotspots,
+  services,
   activeId,
   onSelect,
 }: {
   hotspots: SceneHotspot[];
+  services?: ServiceRow[] | undefined;
   activeId: string | null;
   onSelect(id: string | null): void;
 }) {
@@ -80,7 +83,7 @@ export function BayOverlayLayer({
           );
         })}
 
-        {active && <ServiceDetailCard hotspot={active} onClose={() => onSelect(null)} />}
+        {active && <ServiceDetailCard hotspot={active} services={services} onClose={() => onSelect(null)} />}
       </div>
     </div>
   );

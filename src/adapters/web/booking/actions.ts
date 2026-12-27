@@ -7,6 +7,7 @@ import { createDrizzleCrmRepo } from '@/modules/crm/repo.drizzle';
 import { createDrizzleMessagingRepo } from '@/modules/messaging/repo.drizzle';
 import { WhatsAppLinkProvider } from '@/modules/messaging/provider';
 import { listFreeSlots, createAppointment, createNoteBooking } from '@/modules/booking/use-cases';
+import { calculateFreeSlots } from '@/modules/booking/rules';
 import { upsertClient, upsertVehicle, getVehicleHistory } from '@/modules/crm/use-cases';
 import { sendNotice } from '@/modules/messaging/use-cases';
 
@@ -67,7 +68,10 @@ export async function createBookingAction(input: {
     const bookingRepo = createDrizzleBookingRepo();
     const messagingRepo = createDrizzleMessagingRepo();
 
-    const client = await upsertClient(crmRepo, { fullName: input.fullName, phone: input.phone });
+    const client = await upsertClient(crmRepo, {
+      fullName: input.fullName?.trim() || `Cliente ${input.phone.slice(-4)}`,
+      phone: input.phone,
+    });
     const vehicle = await upsertVehicle(crmRepo, {
       clientId: client.id,
       plate: input.plate,
@@ -160,7 +164,7 @@ export async function getVehiclePortalAction(plate: string): Promise<ActionResul
 export async function createNoteBookingAction(input: {
   workBayId: string;
   startsAt: string;
-  fullName: string;
+  fullName?: string;
   phone: string;
   plate: string;
   items: string[];
@@ -172,7 +176,10 @@ export async function createNoteBookingAction(input: {
 }>> {
   try {
     const crmRepo = createDrizzleCrmRepo();
-    const client = await upsertClient(crmRepo, { fullName: input.fullName, phone: input.phone });
+    const client = await upsertClient(crmRepo, {
+      fullName: input.fullName?.trim() || `Cliente ${input.phone.slice(-4)}`,
+      phone: input.phone,
+    });
     const vehicle = await upsertVehicle(crmRepo, { clientId: client.id, plate: input.plate });
 
     const created = await createNoteBooking(createDrizzleBookingRepo(), {
@@ -194,5 +201,42 @@ export async function createNoteBookingAction(input: {
     };
   } catch (error) {
     return { success: false, error: error instanceof AppError ? error.message : 'No se pudo guardar la reserva' };
+  }
+}
+
+export async function getNoteAvailabilityAction(input: {
+  workBayId: string;
+  totalMinutes: number;
+  day: string;
+}): Promise<ActionResult<AvailabilitySlot[]>> {
+  try {
+    const bookingRepo = createDrizzleBookingRepo();
+    const catalogRepo = createDrizzleCatalogRepo();
+    const [bays, allAppointments] = await Promise.all([
+      catalogRepo.listWorkBays(),
+      bookingRepo.listActiveAppointments(input.workBayId, new Date(`${input.day}T00:00:00`), new Date(`${input.day}T23:59:59`)),
+    ]);
+    const bay = bays.find((candidate) => candidate.id === input.workBayId);
+    if (!bay) return { success: false, error: 'Bahía no encontrada' };
+
+    const slots = calculateFreeSlots({
+      service: { id: '', name: 'Nota', category: bay.category, durationMinutes: input.totalMinutes, active: true },
+      workBays: bays.map((b) => ({ id: b.id, name: b.name, category: b.category, isActive: true, blocked: b.blocked })),
+      appointments: allAppointments,
+      day: new Date(`${input.day}T12:00:00`),
+    });
+    return {
+      success: true,
+      data: slots
+        .filter((slot) => slot.workBayId === input.workBayId)
+        .map((slot) => ({
+          startsAt: slot.startsAt.toISOString(),
+          endsAt: slot.endsAt.toISOString(),
+          workBayId: slot.workBayId,
+          bayName: bay.name,
+        })),
+    };
+  } catch (error) {
+    return { success: false, error: error instanceof AppError ? error.message : 'No se pudo consultar disponibilidad' };
   }
 }

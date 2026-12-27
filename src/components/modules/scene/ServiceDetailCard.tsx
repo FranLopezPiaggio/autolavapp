@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import type { SceneHotspot } from '@/modules/scene/schema';
+import type { ServiceRow } from '@/modules/catalog/types';
+import { openNotaModal, useNotaReserva } from '@/components/modules/nota/useNotaReserva';
 
 function formatPrice(value: number | null, currency: string): string | null {
   if (value === null) return null;
@@ -15,10 +17,12 @@ function variantOf(hotspot: SceneHotspot): 'service' | 'quote' | 'info' {
 
 function DetailBody({
   hotspot,
+  services,
   onClose,
   onReserve,
 }: {
   hotspot: SceneHotspot;
+  services?: ServiceRow[] | undefined;
   onClose: () => void;
   onReserve?: ((hotspot: SceneHotspot) => void) | undefined;
 }) {
@@ -26,6 +30,10 @@ function DetailBody({
   const price = formatPrice(hotspot.priceFrom, hotspot.currency);
   const reserveHref = `/reservar?service=${hotspot.serviceId ?? ''}&bay=${hotspot.workBayId ?? ''}`;
   const quoteHref = `https://wa.me/?text=${encodeURIComponent(`Hola, quiero un presupuesto de ${hotspot.title.toLowerCase()}`)}`;
+  const { state, addItem } = useNotaReserva();
+  const bayServices = (services ?? []).filter(
+    (service) => service.active && service.category === hotspot.category,
+  );
 
   return (
     <div className="p-5">
@@ -50,7 +58,53 @@ function DetailBody({
           {price && <span className="font-bold">Desde ${price}</span>}
         </div>
       )}
-      {variant === 'service' && onReserve ? (
+      {variant === 'service' && bayServices.length > 0 && hotspot.workBayId ? (
+        <>
+          <p className="mt-4 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[var(--site-text-muted)]">
+            Agregá servicios a tu nota
+          </p>
+          <ul className="mt-2 space-y-1">
+            {bayServices.map((service) => {
+              const added = state.items.some((item) => item.serviceId === service.id);
+              return (
+                <li key={service.id} className="flex items-center justify-between gap-2 border-b border-white/10 pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">{service.name}</p>
+                    <p className="text-xs text-[var(--site-text-muted)]">
+                      {service.durationMinutes} min · ${Number(service.basePrice).toLocaleString('es-AR')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem(
+                        {
+                          serviceId: service.id,
+                          name: service.name,
+                          category: service.category,
+                          durationMinutes: service.durationMinutes,
+                          price: service.basePrice,
+                        },
+                        hotspot.workBayId!,
+                        hotspot.bayName ?? 'Bahía',
+                      )
+                    }
+                    aria-pressed={added}
+                    className={`t-press min-h-11 shrink-0 rounded border px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase ${
+                      added ? 'border-[var(--site-success)] bg-[var(--site-success)] text-[#0A0A0A]' : 'border-[var(--site-primary)] text-white'
+                    }`}
+                  >
+                    {added ? '✓ Agregado' : '+ Agregar'}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" onClick={openNotaModal} className="btn-racing btn-racing--primary t-press mt-5 w-full">
+            Abrir mi nota
+          </button>
+        </>
+      ) : variant === 'service' && onReserve ? (
         <button type="button" onClick={() => onReserve(hotspot)} className="btn-racing btn-racing--primary t-press mt-5 w-full">
           Reservar este servicio
         </button>
@@ -73,10 +127,12 @@ function DetailBody({
 
 export function ServiceDetailCard({
   hotspot,
+  services,
   onClose,
   onReserve,
 }: {
   hotspot: SceneHotspot;
+  services?: ServiceRow[] | undefined;
   onClose: () => void;
   onReserve?: ((hotspot: SceneHotspot) => void) | undefined;
 }) {
@@ -94,7 +150,7 @@ export function ServiceDetailCard({
         role="dialog"
         aria-label={`Detalle de ${hotspot.title}`}
       >
-        <DetailBody hotspot={hotspot} onClose={onClose} onReserve={onReserve} />
+        <DetailBody hotspot={hotspot} services={services} onClose={onClose} onReserve={onReserve} />
       </aside>
       <div
         className="fixed inset-x-0 bottom-0 z-40 rounded-t-lg border-t-2 bg-[#0E131B]/95 shadow-2xl backdrop-blur-md lg:hidden"
@@ -102,7 +158,7 @@ export function ServiceDetailCard({
         role="dialog"
         aria-label={`Detalle de ${hotspot.title}`}
       >
-        <DetailBody hotspot={hotspot} onClose={onClose} onReserve={onReserve} />
+        <DetailBody hotspot={hotspot} services={services} onClose={onClose} onReserve={onReserve} />
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { BayOverlayLayer } from './BayOverlayLayer';
 import type { SceneHotspot } from '@/modules/scene/schema';
+import type { ServiceRow } from '@/modules/catalog/types';
 
 const FRAME_COUNT = 240;
 const NAVBAR_OFFSET = 64;
@@ -24,10 +25,12 @@ export function GarageScrollExperience({
   title,
   ctaLabel,
   hotspots,
+  services,
 }: {
   title: string;
   ctaLabel: string;
   hotspots: SceneHotspot[];
+  services?: ServiceRow[] | undefined;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const planRef = useRef<HTMLDivElement>(null);
@@ -188,7 +191,7 @@ export function GarageScrollExperience({
         </div>
 
         <div ref={planRef} className="garage-scroll__plan absolute inset-0 z-20">
-          <BayOverlayLayer hotspots={hotspots} activeId={activeId} onSelect={setActiveId} />
+          <BayOverlayLayer hotspots={hotspots} services={services} activeId={activeId} onSelect={setActiveId} />
         </div>
 
         <button
