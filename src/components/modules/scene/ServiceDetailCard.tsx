@@ -7,6 +7,12 @@ function formatPrice(value: number | null, currency: string): string | null {
   return `${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(value)} ${currency}`;
 }
 
+function variantOf(hotspot: SceneHotspot): 'service' | 'quote' | 'info' {
+  if (hotspot.category === 'bodywork' || hotspot.category === 'paint') return 'quote';
+  if (hotspot.category === 'quick_wash' || hotspot.category === 'detailing') return 'service';
+  return 'info';
+}
+
 function DetailBody({
   hotspot,
   onClose,
@@ -16,14 +22,16 @@ function DetailBody({
   onClose: () => void;
   onReserve?: ((hotspot: SceneHotspot) => void) | undefined;
 }) {
+  const variant = variantOf(hotspot);
   const price = formatPrice(hotspot.priceFrom, hotspot.currency);
   const reserveHref = `/reservar?service=${hotspot.serviceId ?? ''}&bay=${hotspot.workBayId ?? ''}`;
+  const quoteHref = `https://wa.me/?text=${encodeURIComponent(`Hola, quiero un presupuesto de ${hotspot.title.toLowerCase()}`)}`;
 
   return (
     <div className="p-5">
       <div className="flex items-start justify-between gap-2">
-        <Badge tone={hotspot.category === 'detailing' ? 'danger' : 'warning'} dot>
-          {hotspot.category.replaceAll('_', ' ')}
+        <Badge tone={variant === 'service' ? (hotspot.category === 'detailing' ? 'danger' : 'warning') : 'neutral'} dot>
+          {variant === 'quote' ? 'Presupuesto' : variant === 'info' ? 'Información' : hotspot.category.replaceAll('_', ' ')}
         </Badge>
         <button
           type="button"
@@ -36,21 +44,27 @@ function DetailBody({
       </div>
       <h3 className="racing-title mt-3 text-xl">{hotspot.title}</h3>
       {hotspot.subtitle && <p className="mt-2 text-sm text-[var(--site-text-muted)]">{hotspot.subtitle}</p>}
-      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-        {hotspot.durationMin && <span className="bay-number">~{hotspot.durationMin} min</span>}
-        {price && <span className="font-bold">Desde ${price}</span>}
-      </div>
-      {onReserve ? (
-        <button
-          type="button"
-          onClick={() => onReserve(hotspot)}
-          className="btn-racing btn-racing--primary t-press mt-5 w-full"
-        >
+      {variant === 'service' && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          {hotspot.durationMin && <span className="bay-number">~{hotspot.durationMin} min</span>}
+          {price && <span className="font-bold">Desde ${price}</span>}
+        </div>
+      )}
+      {variant === 'service' && onReserve ? (
+        <button type="button" onClick={() => onReserve(hotspot)} className="btn-racing btn-racing--primary t-press mt-5 w-full">
           Reservar este servicio
         </button>
-      ) : (
+      ) : variant === 'service' ? (
         <Link href={reserveHref} className="btn-racing btn-racing--primary t-press mt-5 w-full">
           Reservar este servicio
+        </Link>
+      ) : variant === 'quote' ? (
+        <a href={quoteHref} target="_blank" rel="noreferrer" className="btn-racing btn-racing--signal t-press mt-5 w-full">
+          Pedir presupuesto
+        </a>
+      ) : (
+        <Link href="/reservar" className="btn-racing btn-racing--ghost t-press mt-5 w-full">
+          Reservar turno
         </Link>
       )}
     </div>

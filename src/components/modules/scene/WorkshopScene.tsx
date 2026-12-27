@@ -20,8 +20,24 @@ export function WorkshopScene({
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = hotspots.find((hotspot) => hotspot.id === activeId) ?? null;
   const buttonsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const hoverTimer = useRef<number | null>(null);
 
   const close = useCallback(() => setActiveId(null), []);
+  const cancelHover = useCallback(() => {
+    if (hoverTimer.current !== null) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  }, []);
+  const scheduleHover = useCallback(
+    (id: string) => {
+      cancelHover();
+      hoverTimer.current = window.setTimeout(() => setActiveId(id), 120);
+    },
+    [cancelHover],
+  );
+
+  useEffect(() => () => cancelHover(), [cancelHover]);
 
   useEffect(() => {
     if (!activeId) return;
@@ -60,7 +76,10 @@ export function WorkshopScene({
 
       <div
         className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded border border-[#303030] bg-[#0A0A0A]"
-        onMouseLeave={close}
+        onMouseLeave={() => {
+          cancelHover();
+          close();
+        }}
       >
         <div
           className="h-full w-full origin-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none motion-reduce:transition-none"
@@ -94,7 +113,8 @@ export function WorkshopScene({
                   else buttonsRef.current.delete(hotspot.id);
                 }}
                 type="button"
-                onMouseEnter={() => setActiveId(hotspot.id)}
+                onMouseEnter={() => scheduleHover(hotspot.id)}
+                onMouseLeave={cancelHover}
                 onFocus={() => setActiveId(hotspot.id)}
                 onClick={() => setActiveId(isActive ? null : hotspot.id)}
                 onKeyDown={(event) => {
