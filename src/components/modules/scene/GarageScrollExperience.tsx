@@ -1,9 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { BayOverlayLayer } from './BayOverlayLayer';
 import type { SceneHotspot } from '@/modules/scene/schema';
+
+const FRAME_COUNT = 60;
+const NAVBAR_OFFSET = 64;
+
+function frameSrc(index: number): string {
+  return `/images/scroll/frame-${String(index + 1).padStart(3, '0')}.webp`;
+}
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -12,8 +18,6 @@ function clamp01(value: number): number {
 function range(progress: number, from: number, to: number): number {
   return clamp01((progress - from) / (to - from));
 }
-
-const NAVBAR_OFFSET = 64;
 
 export function GarageScrollExperience({
   title,
@@ -26,11 +30,23 @@ export function GarageScrollExperience({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const planRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLImageElement>(null);
+  const lastFrame = useRef(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [chipsReady, setChipsReady] = useState(false);
   const [keyword, ...rest] = title.split(' ');
 
   const close = useCallback(() => setActiveId(null), []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (let index = 1; index < FRAME_COUNT; index += 1) {
+        const preload = new window.Image();
+        preload.src = frameSrc(index);
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -44,24 +60,28 @@ export function GarageScrollExperience({
       const p = clamp01(-rect.top / travel);
 
       const titleOut = range(p, 0.05, 0.25);
-      const lift = range(p, 0.2, 0.55);
-      const dron = range(p, 0.45, 0.8);
+      const scrub = range(p, 0, 0.7);
+      const dron = range(p, 0.7, 0.85);
+      const frameIndex = Math.min(FRAME_COUNT - 1, Math.floor(scrub * FRAME_COUNT));
+
+      if (frameIndex !== lastFrame.current && frameRef.current) {
+        frameRef.current.src = frameSrc(frameIndex);
+        lastFrame.current = frameIndex;
+      }
 
       const style = root.style;
       style.setProperty('--p', String(p));
       style.setProperty('--title-o', String(1 - titleOut));
       style.setProperty('--title-y', `${-36 * titleOut}px`);
       style.setProperty('--hint-o', String(1 - range(p, 0, 0.05)));
-      style.setProperty('--shutter-lift', `${-100 * lift}%`);
-      style.setProperty('--shutter-shadow', String(Math.sin(lift * Math.PI)));
-      style.setProperty('--facade-scale', String(1 + 0.06 * lift + 0.39 * dron));
+      style.setProperty('--facade-scale', String(1 + 0.06 * range(p, 0.45, 0.7) + 0.12 * dron));
       style.setProperty('--facade-o', String(1 - dron));
       style.setProperty('--plan-o', String(dron));
       style.setProperty('--plan-scale', String(1.28 - 0.28 * dron));
       style.setProperty('--navbar-o', String(range(p, 0.25, 0.45)));
 
       if (planRef.current) {
-        planRef.current.style.pointerEvents = p >= 0.8 ? 'auto' : 'none';
+        planRef.current.style.pointerEvents = p >= 0.85 ? 'auto' : 'none';
       }
       const ready = p >= 0.85;
       setChipsReady((previous) => (previous === ready ? previous : ready));
@@ -94,13 +114,13 @@ export function GarageScrollExperience({
     <div ref={rootRef} className="garage-scroll relative h-[280svh] md:h-[320svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#06080B]">
         <div className="garage-scroll__facade absolute inset-0">
-          <Image
-            src="/persiana-cerrada.webp"
-            alt="Fachada del taller con la persiana cerrada"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
+          <img
+            ref={frameRef}
+            src={frameSrc(0)}
+            alt="Fachada del taller con la persiana abriéndose"
+            className="h-full w-full object-cover"
+            decoding="async"
+            fetchPriority="high"
           />
           <div className="garage-scroll__shutter-shadow absolute inset-x-0 bottom-0 h-24" />
         </div>

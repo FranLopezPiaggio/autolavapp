@@ -208,8 +208,6 @@ body {
   --title-o: 1;
   --title-y: 0px;
   --hint-o: 1;
-  --shutter-lift: 0%;
-  --shutter-shadow: 0;
   --facade-scale: 1;
   --facade-o: 1;
   --plan-o: 0;
@@ -218,15 +216,9 @@ body {
 }
 
 .garage-scroll__facade {
-  transform: translateY(var(--shutter-lift)) scale(var(--facade-scale));
+  transform: scale(var(--facade-scale));
   opacity: var(--facade-o);
   will-change: transform, opacity;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, calc(var(--shutter-shadow) * 0.85));
-}
-
-.garage-scroll__shutter-shadow {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
-  opacity: var(--shutter-shadow);
 }
 
 .garage-scroll__hero {
