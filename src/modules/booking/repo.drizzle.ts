@@ -1,6 +1,7 @@
-import { and, asc, eq, gte, lte, ne } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, lt, lte, ne } from 'drizzle-orm';
 import { db } from '../../core/db';
 import type { Database } from '../../core/db';
+import { ConflictError } from '../../core/errors';
 import type { AuditEntry } from '../../core/audit';
 import { auditLog } from '../../db/schema/audit-log';
 import { appointments } from '../../db/schema/appointments';
@@ -70,11 +71,38 @@ export function createDrizzleBookingRepo(drizzle: Database = db): BookingRepo {
     },
 
     async createAppointment(input) {
-      const [row] = await drizzle
-        .insert(appointments)
-        .values({ ...input, notes: input.notes ?? null })
-        .returning();
-      return toAppointmentRow(row!);
+      return drizzle.transaction(async (tx) => {
+        const [bay] = await tx
+          .select()
+          .from(workBays)
+          .where(eq(workBays.id, input.workBayId))
+          .for('update');
+        if (!bay || bay.blocked) {
+          throw new ConflictError('La bahía no está disponible');
+        }
+
+        const overlapping = await tx
+          .select({ id: appointments.id })
+          .from(appointments)
+          .where(
+            and(
+              eq(appointments.workBayId, input.workBayId),
+              ne(appointments.status, 'cancelado'),
+              lt(appointments.startsAt, input.endsAt),
+              gt(appointments.endsAt, input.startsAt),
+            ),
+          )
+          .limit(1);
+        if (overlapping.length > 0) {
+          throw new ConflictError('La bahía ya tiene un turno en ese horario');
+        }
+
+        const [row] = await tx
+          .insert(appointments)
+          .values({ ...input, notes: input.notes ?? null })
+          .returning();
+        return toAppointmentRow(row!);
+      });
     },
 
     async getAppointment(id): Promise<AppointmentRow | null> {
