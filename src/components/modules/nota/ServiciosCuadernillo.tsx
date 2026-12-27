@@ -15,7 +15,7 @@ export function ServiciosCuadernillo({
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="prime-banner -mx-4 mb-8 w-[calc(100%+2rem)]">Catálogo · Tibu&apos;s Prime</div>
-      <div className="note-sheet note-tilt">
+      <div className="note-sheet note-tilt relative mx-auto max-w-4xl px-4 py-10">
         <h1 className="note-hand text-4xl text-[#0A0A0A]">Servicios del taller</h1>
         <p className="mt-1 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider text-[#EE1C25]">
           Tocá los que querés sumar a tu nota

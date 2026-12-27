@@ -102,7 +102,7 @@ export function NotaModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Firmar reserva">
-      <div className="note-sheet note-tilt--alt max-h-[88vh] w-full max-w-lg overflow-y-auto">
+      <div className="note-sheet note-tilt--alt relative max-h-[88vh] w-full max-w-lg overflow-y-auto">
         <div className="flex items-start justify-between gap-2">
           <h2 className="note-hand text-3xl text-[#0A0A0A]">
             {done ? '¡Reserva firmada!' : 'Mi nota de reserva'}
