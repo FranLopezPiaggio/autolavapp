@@ -339,32 +339,40 @@ export function NotaPanel({
                     onChange={(e) => setName(e.target.value)}
                     size="lg"
                   />
-                  <TextField
-                    label={
-                      <HintLabel
-                        label="Patente"
-                        title="Identifica tu vehículo"
-                        body="La escribimos en mayúsculas automáticamente. Aceptamos formato Mercosur o el formato viejo."
-                        examples={['AA123BB', 'ABC123']}
-                      />
-                    }
-                    hint={
-                      plate.trim().length >= 6 ? (
-                        <span className="font-bold text-[#0A0A0A]/70">
-                          Formato: {detectPlateFormat(plate)}
-                        </span>
-                      ) : (
-                        'La usamos para identificar tu vehículo'
-                      )
-                    }
-                    placeholder="Ej: AA123BB"
-                    value={plate}
-                    onChange={(e) => setPlate(e.target.value.toUpperCase())}
-                    required
-                    size="lg"
-                    maxLength={10}
-                    inputClassName="tracking-[0.12em] font-bold"
-                  />
+                  <div>
+                    <HintLabel
+                      label="Patente"
+                      title="Identifica tu vehículo"
+                      body="Escribí la patente argentina: 2 letras, 3 números y 2 letras. La ponemos en mayúsculas automáticamente."
+                      examples={['AA123BB', 'AG759LH']}
+                    />
+                    <div className="arg-plate mt-2">
+                      <div className="arg-plate__header">
+                        <span className="arg-plate__mercosur">MERCOSUR</span>
+                        <span className="arg-plate__country">REPÚBLICA ARGENTINA</span>
+                        <span className="arg-plate__flag" aria-hidden="true" />
+                      </div>
+                      <div className="arg-plate__body">
+                        <div className="arg-plate__cells" aria-hidden="true">
+                          {Array.from({ length: 7 }, (_, index) => <span key={index} />)}
+                        </div>
+                        <input
+                          aria-label="Patente"
+                          value={plate}
+                          onChange={(e) => setPlate(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7))}
+                          placeholder="AA123BB"
+                          required
+                          autoComplete="off"
+                          className="arg-plate__input"
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-1 text-xs text-[#0A0A0A]/70">
+                      {plate.length === 7
+                        ? `Formato: ${detectPlateFormat(plate)} ✓`
+                        : '2 letras · 3 números · 2 letras'}
+                    </p>
+                  </div>
                   <TextField
                     label={
                       <HintLabel
