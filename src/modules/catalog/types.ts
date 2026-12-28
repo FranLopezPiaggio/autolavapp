@@ -5,6 +5,7 @@ export type ServiceCategory = 'quick_wash' | 'detailing';
 export interface ServiceRow {
   id: string;
   name: string;
+  slug: string | null;
   description: string | null;
   category: ServiceCategory;
   durationMinutes: number;

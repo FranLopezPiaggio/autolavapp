@@ -16,6 +16,7 @@ function createFakeRepo(): { repo: CatalogRepo; auditLog: AuditEntry[] } {
       const row: ServiceRow = {
         id: nextId(),
         name: input.name,
+        slug: input.slug ?? null,
         description: input.description ?? null,
         category: input.category,
         durationMinutes: input.durationMinutes,

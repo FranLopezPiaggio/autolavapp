@@ -64,10 +64,36 @@ export function NotaPanel({
       setDone(null);
       setError(null);
       setStep(1);
+      if (estado === 'vacia' && state.items.length === 0) {
+        const defaultService = services.find((service) => service.active && service.slug === 'lavado-express-exterior');
+        const defaultBay =
+          defaultService &&
+          bays.find((bay) => bay.category === defaultService.category && bay.isActive && !bay.blocked);
+        if (defaultService && defaultBay) {
+          addItem(
+            {
+              serviceId: defaultService.id,
+              name: defaultService.name,
+              category: defaultService.category,
+              durationMinutes: defaultService.durationMinutes,
+              price: defaultService.basePrice,
+            },
+            defaultBay.id,
+            defaultBay.name,
+          );
+        }
+      }
       setOpen(true);
     };
     window.addEventListener(NOTA_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(NOTA_OPEN_EVENT, onOpen);
+  }, [estado, state.items, services, bays, addItem]);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('nota-open-on-mount') === '1') {
+      sessionStorage.removeItem('nota-open-on-mount');
+      window.dispatchEvent(new Event(NOTA_OPEN_EVENT));
+    }
   }, []);
 
   useEffect(() => {

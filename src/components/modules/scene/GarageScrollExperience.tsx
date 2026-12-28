@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
+import { NOTA_OPEN_EVENT } from '@/components/modules/nota/useNotaReserva';
 import { BayOverlayLayer } from './BayOverlayLayer';
 import type { SceneHotspot } from '@/modules/scene/schema';
 import type { ServiceRow } from '@/modules/catalog/types';
@@ -186,9 +187,13 @@ export function GarageScrollExperience({
               <span className="impact-red">{impact}</span>
             </h1>
             <div className="mt-9 flex flex-wrap items-center gap-6">
-              <a href="/reservar" className="btn-racing btn-racing--primary t-press min-h-11">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(NOTA_OPEN_EVENT))}
+                className="btn-racing btn-racing--primary t-press min-h-11"
+              >
                 {ctaLabel}
-              </a>
+              </button>
             </div>
           </div>
         </div>

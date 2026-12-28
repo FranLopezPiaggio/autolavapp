@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { NOTA_OPEN_EVENT } from '@/components/modules/nota/useNotaReserva';
 import { NotaMini } from '@/components/modules/nota/NotaMini';
 
 export function Navbar() {
@@ -47,14 +48,15 @@ export function Navbar() {
             Servicios
           </Link>
           <NotaMini />
-          <Link
-            href="/reservar"
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(NOTA_OPEN_EVENT))}
             className={`btn-racing btn-racing--primary t-press min-h-11 px-4 text-xs transition-all duration-300 ${
               scrolled ? 'scale-100 opacity-100' : 'scale-95 opacity-90'
             }`}
           >
             Reservar
-          </Link>
+          </button>
         </nav>
       </div>
     </header>

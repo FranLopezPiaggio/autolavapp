@@ -57,6 +57,7 @@ function createTestContext(scope: McpScope = 'ops_admin'): { ctx: McpContext; au
       const row: ServiceRow = {
         id: SERVICE_ID,
         name: input.name,
+        slug: input.slug ?? null,
         description: input.description ?? null,
         category: input.category,
         durationMinutes: input.durationMinutes,
