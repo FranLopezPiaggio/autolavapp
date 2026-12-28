@@ -12,3 +12,4 @@ coverage/
 
 # Client-specific scrape references (tibusprime)
 tibusprime/
+.neon
