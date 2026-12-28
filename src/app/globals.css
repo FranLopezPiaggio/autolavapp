@@ -454,3 +454,24 @@ body {
 .arg-plate__input::placeholder {
   color: rgba(0, 0, 0, 0.22);
 }
+
+/* Botón flotante de WhatsApp */
+.wa-fab {
+  background-color: #2CB742;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform var(--duration-quick, 150ms) var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--duration-quick, 150ms) ease;
+}
+
+.wa-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.wa-fab:active {
+  transform: scale(0.96);
+}
+
+.wa-fab svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}

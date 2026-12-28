@@ -211,14 +211,14 @@ export function GarageScrollExperience({
             const travel = root.offsetHeight - window.innerHeight;
             window.scrollTo({ top: root.offsetTop + travel * 0.9, behavior: 'smooth' });
           }}
-          className="garage-scroll__arrow t-focus-ring absolute bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-[#06080B]/70 text-white backdrop-blur"
+          className="garage-scroll__arrow t-focus-ring absolute bottom-24 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-[#06080B]/70 text-white backdrop-blur"
         >
           <ArrowDown size={20} aria-hidden="true" />
         </button>
 
         {chipsReady && (
           <div
-            className="absolute inset-x-0 bottom-4 z-40 flex gap-2 overflow-x-auto px-4 lg:hidden"
+            className="absolute inset-x-0 bottom-5 z-40 flex gap-2 overflow-x-auto px-4 pr-24 lg:hidden"
             aria-label="Accesos rápidos a bahías"
           >
             {hotspots
