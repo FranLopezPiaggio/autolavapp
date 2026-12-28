@@ -2,7 +2,7 @@
 Característica: Home nubes → plano cenital con focos por slot
   Como cliente que entra a la web del taller
   Quiero ver una intro de nubes que se abre al scrollear y luego explorar
-    el plano cenital de las 6 etapas del recorrido
+    el plano cenital de las 5 etapas del recorrido
   Para entender el flujo, iluminar cada zona y pedir presupuesto o reservar
 
   Escenario: Intro de nubes y descenso de cámara al scrollear
@@ -16,8 +16,8 @@ Característica: Home nubes → plano cenital con focos por slot
     Y no existe scroll horizontal
     Y con prefers-reduced-motion la intro hace un fundido simple sin transform
 
-  Escenario: Planta cenital con 6 slots en orden de flujo
-    Dado que "scene_hotspots" contiene los 6 slots del seed idempotente
+  Escenario: Planta cenital con 5 slots en orden de flujo
+    Dado que "scene_hotspots" contiene los 5 slots del seed idempotente
     Entonces FloorPlan dibuja la planta a ~50m con carril y línea de flujo
       recorriendo Ingreso/Check-in → Lavado → Detailing → Chapa → Pintura → Checkout
     Y cada slot muestra su indicador y botón accesible de al menos 44px
@@ -47,6 +47,6 @@ Característica: Home nubes → plano cenital con focos por slot
     Entonces muestra información y el botón genérico "Reservar turno"
 
   Escenario: Accesibilidad con teclado
-    Cuando el usuario recorre los 6 slots con Tab y presiona Enter
+    Cuando el usuario recorre los 5 slots con Tab y presiona Enter
     Entonces se enciende el slot y se abre su detalle
     Y al presionar Escape vuelve al estado base

@@ -20,13 +20,14 @@ export const LEGACY_SEED_SLUGS = [
   'box-3-pulido-correccion',
   'box-4-tratamiento-ceramico',
   'zona-5-interior-tapizados',
+  'checkout',
 ] as const;
 
 export const SEED_HOTSPOTS: readonly SeedHotspot[] = [
   {
     slug: 'ingreso-check-in',
-    title: 'Ingreso / Check-in',
-    subtitle: 'Recepción del vehículo, registro de patente y revisión inicial.',
+    title: 'Ingreso / Check-in & Checkout',
+    subtitle: 'Recepción, registro de patente y entrega del vehículo en el mismo lugar.',
     category: 'reception',
     serviceSlug: null,
     bayName: null,
@@ -87,18 +88,5 @@ export const SEED_HOTSPOTS: readonly SeedHotspot[] = [
     lightColor: '#F01010',
     zoomScale: '1.16',
     sortOrder: 4,
-  },
-  {
-    slug: 'checkout',
-    title: 'Checkout',
-    subtitle: 'Control final de calidad y entrega del vehículo.',
-    category: 'checkout',
-    serviceSlug: null,
-    bayName: null,
-    photoLayer: 'slot2-on',
-    rect: { x: 23, y: 42, width: 21, height: 18, radius: 3 },
-    lightColor: '#EE1C25',
-    zoomScale: '1.12',
-    sortOrder: 5,
   },
 ];

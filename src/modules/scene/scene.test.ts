@@ -121,7 +121,6 @@ describe('scene: seed de 6 slots en orden de flujo', () => {
       'detailing',
       'chapa',
       'pintura',
-      'checkout',
     ]);
     expect(SEED_HOTSPOTS.map((slot) => slot.category)).toEqual([
       'reception',
@@ -129,10 +128,9 @@ describe('scene: seed de 6 slots en orden de flujo', () => {
       'detailing',
       'bodywork',
       'paint',
-      'checkout',
     ]);
-    expect(SEED_HOTSPOTS.map((slot) => slot.sortOrder)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(SEED_HOTSPOTS.map((slot) => slot.photoLayer)).toEqual([null, 'slot1-on', 'slot3-on', 'slot4-on', 'slot5-on', 'slot2-on']);
+    expect(SEED_HOTSPOTS.map((slot) => slot.sortOrder)).toEqual([0, 1, 2, 3, 4]);
+    expect(SEED_HOTSPOTS.map((slot) => slot.photoLayer)).toEqual([null, 'slot1-on', 'slot3-on', 'slot4-on', 'slot5-on']);
     expect(SEED_HOTSPOTS.every((slot) => slot.rect.x >= 0 && slot.rect.x + slot.rect.width <= 100)).toBe(true);
   });
 });

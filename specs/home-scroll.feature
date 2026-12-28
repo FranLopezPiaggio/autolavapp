@@ -2,7 +2,7 @@
 Característica: Hero minimalista con persiana, efecto dron y plano de slots interactivo
   Como cliente que entra a la web
   Quiero ver primero la fachada del garage limpia y abrirla haciendo scroll
-  Para explorar las 6 etapas iluminables y reservar sin distracciones
+  Para explorar las 5 etapas iluminables y reservar sin distracciones
 
   Escenario: Hero limpio delante de la persiana cerrada
     Cuando el usuario abre "/" sin scrollear
@@ -20,7 +20,7 @@ Característica: Hero minimalista con persiana, efecto dron y plano de slots int
     Entonces el último frame se funde al plano cenital all-slot-off.webp
     Y el plano aterriza desde scale 1.28 a 1
     Y el plano deja de interceptar eventos del puntero hasta --p >= 0.85
-    Y el plano cenital queda nítido con los 6 slots del seed
+    Y el plano cenital queda nítido con los 5 slots del seed
 
   Escenario: Encender un solo slot al hacer hover o tap
     Dado que el plano cenital interactivo está visible
