@@ -46,12 +46,6 @@ export function Navbar() {
           >
             Servicios
           </Link>
-          <Link
-            href="/mi-garaje"
-            className="t-press t-focus-ring hidden min-h-11 items-center rounded px-3 font-[family-name:var(--site-font-condensed)] text-xs font-bold uppercase tracking-wider md:inline-flex"
-          >
-            Mi garaje
-          </Link>
           <NotaMini />
           <Link
             href="/reservar"
