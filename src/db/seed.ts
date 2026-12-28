@@ -109,7 +109,7 @@ async function seed() {
           type: 'hero',
           position: 0,
           data: {
-            title: '',
+            title: 'No es un taller más. Es TIBU’S PRIME',
             subtitle: 'Chapa, pintura y estética vehicular premium. Quick Washing y Detailing con bahía asignada.',
             ctaLabel: 'Reservar turno',
             ctaHref: '/reservar',

@@ -42,7 +42,9 @@ export function GarageScrollExperience({
   const desiredFrame = useRef(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [chipsReady, setChipsReady] = useState(false);
-  const [keyword, ...rest] = title.split(' ');
+  const sentences = title.split('. ');
+  const lead = sentences.length > 1 ? `${sentences.slice(0, -1).join('. ')}. ` : '';
+  const impact = sentences.length > 1 ? sentences[sentences.length - 1]! : title;
 
   const close = useCallback(() => setActiveId(null), []);
 
@@ -180,7 +182,8 @@ export function GarageScrollExperience({
         <div className="garage-scroll__hero absolute inset-x-0 top-0 z-10 flex h-full flex-col justify-center px-4">
           <div className="mx-auto w-full max-w-6xl" style={{ paddingTop: `${NAVBAR_OFFSET}px` }}>
             <h1 className="racing-title max-w-5xl text-5xl sm:text-7xl lg:text-8xl">
-              <span className="impact-red">{keyword}</span> {rest.join(' ')}
+              {lead && <span>{lead}</span>}
+              <span className="impact-red">{impact}</span>
             </h1>
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <a href="/reservar" className="btn-racing btn-racing--primary t-press min-h-11">
