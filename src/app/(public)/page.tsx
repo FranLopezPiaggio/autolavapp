@@ -1,4 +1,5 @@
 import { GarageScrollExperience } from '@/components/modules/scene/GarageScrollExperience';
+import { GarageChapter } from '@/components/modules/garage/GarageChapter';
 import { createDrizzleCmsRepo } from '@/modules/cms/repo.drizzle';
 import { createDrizzleCatalogRepo } from '@/modules/catalog/repo.drizzle';
 import { parseSectionData } from '@/modules/cms/schemas';
@@ -20,11 +21,14 @@ export default async function HomePage() {
     : null;
 
   return (
-    <GarageScrollExperience
-      title={hero?.title ?? page?.title ?? 'Autolavapp'}
-      ctaLabel={hero?.ctaLabel ?? 'Reservar turno'}
-      hotspots={hotspots}
-      services={services}
-    />
+    <>
+      <GarageScrollExperience
+        title={hero?.title ?? page?.title ?? 'Autolavapp'}
+        ctaLabel={hero?.ctaLabel ?? 'Reservar turno'}
+        hotspots={hotspots}
+        services={services}
+      />
+      <GarageChapter />
+    </>
   );
 }
