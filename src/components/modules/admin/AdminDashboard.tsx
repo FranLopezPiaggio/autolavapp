@@ -103,18 +103,30 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Badge tone="danger" dot>Operación · {data.day}</Badge>
-          <h1 className="racing-title mt-3 text-3xl sm:text-5xl">Dashboard Admin</h1>
+    <div className="min-h-screen bg-[#06080B]">
+      <div className="prime-banner w-full">Panel del taller · Operación {data.day}</div>
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge tone="danger" dot>Operación · {data.day}</Badge>
+            <h1 className="racing-title mt-3 text-3xl sm:text-5xl">Agenda del día</h1>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              { label: 'Turnos', value: data.kpis.total },
+              { label: 'Confirmados', value: data.kpis.confirmados },
+              { label: 'En proceso', value: data.kpis.enProceso },
+              { label: 'Listos', value: data.kpis.listos },
+            ].map((kpi) => (
+              <div key={kpi.label} className="rounded border border-[#2A2A2E] bg-[#141416] px-4 py-3">
+                <span className="font-[family-name:var(--site-font-condensed)] text-[11px] font-bold uppercase tracking-wider text-[var(--site-text-muted)]">
+                  {kpi.label}
+                </span>
+                <p className="bay-number text-3xl leading-none">{kpi.value}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <span className="racing-card px-3 py-2 text-xs font-bold uppercase">Turnos <b className="bay-number ml-1">{data.kpis.total}</b></span>
-          <span className="racing-card px-3 py-2 text-xs font-bold uppercase">En proceso <b className="bay-number ml-1">{data.kpis.enProceso}</b></span>
-          <span className="racing-card px-3 py-2 text-xs font-bold uppercase">Listos <b className="bay-number ml-1">{data.kpis.listos}</b></span>
-        </div>
-      </div>
 
       <div className="mt-8">
         <SegmentedControl
@@ -136,11 +148,12 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
           {data.agenda.length === 0 ? (
             <EmptyState title="Agenda vacía" text="No hay turnos para este día." action={<Link href="/reservar" className="btn-racing btn-racing--primary">Crear reserva</Link>} />
           ) : (
-            data.agenda.map((item) => {
+            data.agenda.map((item, index) => {
               const next = NEXT_ACTION[item.status];
               return (
-                <article key={item.id} className="racing-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <article key={item.id} className="racing-card flex flex-col gap-4 border-l-4 border-l-[var(--site-primary)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-4">
+                    <span className="bay-number font-[family-name:var(--site-font-condensed)] text-xs">0{index + 1}</span>
                     <span className="bay-number text-2xl">{timeLabel(item.startsAt)}</span>
                     <div>
                       <p className="font-bold">{item.serviceName} · {item.plate}</p>
@@ -230,6 +243,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
 
       {tab === 'crm' && (
         <section id="panel-crm" className="mt-6 space-y-3">
+          <div className="note-sheet note-tilt inline-block"><span className="note-hand text-2xl text-[#0A0A0A]">Base de clientes y vehículos</span></div>
           {data.clients.map((client) => (
             <div key={client.id} className="racing-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -249,7 +263,9 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
       )}
 
       {tab === 'avisos' && (
-        <section id="panel-avisos" className="mt-6 grid gap-4 lg:grid-cols-2">
+        <>
+          <div className="note-sheet note-tilt mb-4 inline-block"><span className="note-hand text-2xl text-[#0A0A0A]">Avisos y plantillas</span></div>
+          <section id="panel-avisos" className="grid gap-4 lg:grid-cols-2">
           <div className="racing-card p-5">
             <h2 className="racing-title text-xl">Plantillas editables</h2>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -308,14 +324,16 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
               )}
             </div>
           </div>
-        </section>
+          </section>
+        </>
       )}
 
       {toast && (
-        <div className={`t-toast is-open fixed bottom-5 right-5 z-50 max-w-sm rounded-lg border p-4 text-sm shadow-xl ${toast.kind === 'ok' ? 'border-[var(--site-success)] bg-[#141416]' : 'border-[var(--site-primary)] bg-[#141416]'}`}>
+        <div className={`t-toast is-open fixed bottom-20 right-5 z-50 max-w-sm rounded-lg border p-4 text-sm shadow-xl ${toast.kind === 'ok' ? 'border-[var(--site-success)] bg-[#141416]' : 'border-[var(--site-primary)] bg-[#141416]'}`}>
           {toast.text}
         </div>
       )}
+      </div>
     </div>
   );
 }

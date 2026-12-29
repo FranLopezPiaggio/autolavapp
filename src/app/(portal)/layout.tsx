@@ -1,9 +1,9 @@
-import { SiteHeader } from '@/components/modules/cms/SiteHeader';
+import { Navbar } from '@/components/layout/Navbar';
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <Navbar />
       <main className="flex-1">{children}</main>
     </div>
   );
