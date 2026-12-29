@@ -34,3 +34,12 @@ Característica: Dashboard admin, recursos y CRM
   Regla: KPIs del día
     Entonces se muestran totales por estado (pendientes, confirmados,
       en proceso, listos para retirar, entregados y cancelados)
+
+  Escenario: Acceso simple con Neon Auth y guard del panel
+    Dado que el usuario no tiene sesión
+    Cuando abre "/admin"
+    Entonces es redirigido a "/login"
+    Y al ingresar con las credenciales de ADMIN_EMAIL/ADMIN_PASSWORD
+    Entonces accede al panel con la estética motorsport + cuadernillo
+    Y puede confirmar, iniciar, marcar listo, entregar y avisar por WhatsApp
+    Y "Salir" cierra la sesión y redirige a "/"
