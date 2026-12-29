@@ -1,7 +1,5 @@
-import { WorkshopScene } from '@/components/modules/scene/WorkshopScene';
-import { getPublicSceneData } from '@/modules/scene/index';
+import { redirect } from 'next/navigation';
 
-export default async function EscenaPage() {
-  const hotspots = await getPublicSceneData();
-  return <WorkshopScene hotspots={hotspots} />;
+export default function EscenaPage() {
+  redirect('/');
 }

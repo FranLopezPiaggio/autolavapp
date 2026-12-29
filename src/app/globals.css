@@ -182,27 +182,6 @@ body {
   color: var(--site-primary);
 }
 
-@keyframes bay-cone-on {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.9;
-  }
-}
-
-.bay-cone {
-  mix-blend-mode: screen;
-  animation: bay-cone-on 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bay-cone {
-    animation: none;
-    opacity: 0.9;
-  }
-}
-
 .garage-scroll {
   --p: 0;
   --title-o: 1;

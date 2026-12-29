@@ -1,5 +1,5 @@
-import { GarageConfigurator } from '@/components/modules/garage/GarageConfigurator';
+import { redirect } from 'next/navigation';
 
 export default function MiGarajePage() {
-  return <GarageConfigurator />;
+  redirect('/');
 }
